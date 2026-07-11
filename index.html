@@ -1,0 +1,2703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlipThisFoundry - NFT Collection Studio by Fiend Studios</title>
+<meta name="description" content="FlipThisFoundry by Fiend Studios - draw, recolor, compose and generate complete NFT collections in one offline studio.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120b1e'/%3E%3Cpath d='M16 5l9 5v12l-9 5-9-5V10z' fill='none' stroke='%23ff2e73' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 12l5 3-5 3-5-3z' fill='%23ff2e73'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   FlipThisFoundry - Fiend Studios design system
+   ============================================================ */
+:root{
+  --bg:#0b0710; --bg-2:#120b1e; --panel:#160e26; --panel-2:#1d1436;
+  --raised:#241844; --border:#2c2048; --border-2:#3d2c63;
+  --text:#efeaf7; --dim:#c1b8da; --mute:#9a8fbf;
+  --primary:#ff2e73; --primary-2:#ff5c94; --primary-d:#cc1f5a;
+  --accent:#8b5cff; --cyan:#25d7ee; --gold:#ffc24b;
+  --success:#2ecc71; --danger:#ef4d5a; --warn:#f5a623;
+  --r:14px; --r-sm:9px; --r-xs:6px;
+  --shadow:0 18px 50px rgba(0,0,0,.55);
+  --shadow-sm:0 6px 20px rgba(0,0,0,.4);
+  --grad:linear-gradient(135deg,var(--primary),var(--accent));
+  --font:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --mono:'Consolas','SF Mono',Menlo,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:var(--font); color:var(--text);
+  background:
+    radial-gradient(1100px 600px at 12% -8%, #241041 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, #12213f 0%, transparent 50%),
+    var(--bg);
+  display:flex; flex-direction:column; height:100vh; overflow:hidden;
+}
+button{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--primary-d)}
+
+/* ---------- App header ---------- */
+#appbar{
+  display:flex; align-items:center; gap:18px; padding:10px 20px;
+  background:rgba(18,11,30,.82); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border); flex-shrink:0; z-index:40;
+}
+.brand{display:flex; align-items:center; gap:11px; cursor:pointer; user-select:none}
+.brand .logo{width:34px;height:34px;flex-shrink:0}
+.brand .txt{line-height:1.05}
+.brand .name{font-size:16px;font-weight:800;letter-spacing:.2px}
+.brand .name b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .by{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:2px;font-weight:600}
+
+#topnav{display:flex; gap:4px; margin-left:6px; flex-wrap:wrap}
+.navlink{
+  display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:600;color:var(--dim);cursor:pointer;border:1px solid transparent;
+  transition:.15s; white-space:nowrap; background:none;
+}
+.navlink .ic{font-size:14px;opacity:.9}
+.navlink:hover{color:var(--text);background:var(--panel-2)}
+.navlink.active{color:#fff;background:var(--panel-2);border-color:var(--border-2)}
+.navlink.active .stepnum{background:var(--grad);color:#fff}
+.stepnum{
+  display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
+  border-radius:50%;font-size:10px;font-weight:800;background:var(--raised);color:var(--dim);
+}
+.appbar-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+#saveState{font-size:11px;color:var(--mute);display:flex;align-items:center;gap:6px;min-width:74px}
+#saveState .dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 8px var(--success)}
+#saveState.dirty .dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+#saveState.error .dot{background:var(--danger);box-shadow:0 0 8px var(--danger)}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:9px 15px;border:1px solid var(--border-2);border-radius:var(--r-sm);
+  background:var(--panel-2);color:var(--text);cursor:pointer;font-size:13px;font-weight:600;
+  transition:.15s;white-space:nowrap;
+}
+.btn:hover:not(:disabled){background:var(--raised);border-color:var(--accent)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(255,46,115,.28)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.08);background:var(--grad)}
+.btn-ghost{background:transparent;border-color:var(--border)}
+.btn-ghost:hover:not(:disabled){background:var(--panel-2)}
+.btn-success{background:linear-gradient(135deg,#2ecc71,#12a45a);border-color:transparent;color:#fff}
+.btn-danger{background:transparent;border-color:#5a2530;color:#ff8a94}
+.btn-danger:hover:not(:disabled){background:#3a1620;border-color:var(--danger)}
+.btn-sm{padding:5px 10px;font-size:12px;gap:5px}
+.btn-lg{padding:13px 22px;font-size:15px;border-radius:var(--r)}
+.btn-block{width:100%}
+.btn-icon{padding:7px;width:34px;height:34px}
+
+/* ---------- Layout scaffolding ---------- */
+#viewport{flex:1;overflow:hidden;position:relative}
+.view{position:absolute;inset:0;display:none;overflow:auto}
+.view.active{display:block}
+.workspace{display:grid;height:100%}
+.ws-3{grid-template-columns:330px 1fr 340px}
+.ws-2{grid-template-columns:320px 1fr}
+.col{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.col.side{background:var(--bg-2);border-right:1px solid var(--border)}
+.col.side.right{border-right:none;border-left:1px solid var(--border)}
+.col.stage{background:var(--bg);align-items:center;padding:22px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:15px}
+.panel h3{
+  font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--primary-2);
+  margin-bottom:12px;display:flex;align-items:center;gap:7px;font-weight:800;
+}
+.panel h3 .hint{margin-left:auto;font-size:10px;color:var(--mute);text-transform:none;letter-spacing:0;font-weight:500}
+.subhead{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin:2px 0 7px}
+
+/* ---------- Forms ---------- */
+label.fld{display:block;font-size:11px;color:var(--dim);margin-bottom:4px;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+input[type=text],input[type=number],textarea,select{
+  width:100%;padding:9px 11px;border:1px solid var(--border-2);border-radius:var(--r-xs);
+  background:#0d0818;color:var(--text);font-size:13px;font-family:inherit;transition:.15s;
+}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(255,46,115,.14)}
+textarea{resize:vertical;min-height:58px;line-height:1.45}
+select{cursor:pointer}
+.row{margin-bottom:11px}
+.row:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.inline{display:flex;gap:8px;align-items:center}
+.help{font-size:11px;color:var(--mute);margin-top:5px;line-height:1.4}
+.check{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--dim);cursor:pointer;user-select:none}
+.check input{width:auto;accent-color:var(--primary);width:16px;height:16px;cursor:pointer}
+input[type=range]{accent-color:var(--primary);cursor:pointer}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;background:var(--panel-2);border:1px solid var(--border-2);color:var(--dim)}
+.pill.on{background:rgba(46,204,113,.16);border-color:var(--success);color:#7ee6a8}
+
+/* ---------- Pipeline stepper (home + footer) ---------- */
+.pipeline{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.pipe-step{
+  flex:1;min-width:150px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px 16px;cursor:pointer;transition:.18s;position:relative;overflow:hidden;
+}
+.pipe-step:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow-sm)}
+.pipe-step .n{font-size:11px;color:var(--mute);font-weight:800;letter-spacing:1px}
+.pipe-step .ic{font-size:30px;margin:8px 0 6px;display:block}
+.pipe-step .t{font-size:15px;font-weight:800}
+.pipe-step .d{font-size:12px;color:var(--dim);margin-top:5px;line-height:1.45}
+.pipe-step::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:.25s}
+.pipe-step:hover::after{transform:scaleX(1)}
+
+/* ---------- Home ---------- */
+.home-wrap{max-width:1120px;margin:0 auto;padding:34px 26px 60px}
+.hero{display:flex;align-items:center;gap:28px;margin-bottom:30px;flex-wrap:wrap}
+.hero .mark{width:96px;height:96px;flex-shrink:0;filter:drop-shadow(0 8px 24px rgba(255,46,115,.35))}
+.hero h1{font-size:34px;font-weight:900;letter-spacing:-.5px;line-height:1.05}
+.hero h1 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--dim);font-size:15px;margin-top:8px;max-width:640px;line-height:1.55}
+.hero .tagbar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hero-cta{display:flex;gap:12px;margin:26px 0 34px;flex-wrap:wrap}
+.section-title{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--mute);font-weight:800;margin:30px 0 14px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.home-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.stat-card .v{font-size:26px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat-card .l{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-top:3px}
+
+/* ---------- Studio (pixel editor) ---------- */
+.tool-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tool-btn{aspect-ratio:1;border:1px solid var(--border-2);background:var(--panel-2);color:var(--dim);border-radius:var(--r-xs);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:.12s}
+.tool-btn:hover{border-color:var(--accent);color:var(--text)}
+.tool-btn.active{border-color:var(--primary);background:rgba(255,46,115,.14);color:var(--primary-2)}
+.size-row{display:flex;gap:5px;margin-top:8px}
+.size-btn{width:32px;height:32px;border:1px solid var(--border-2);background:var(--panel-2);color:var(--dim);border-radius:var(--r-xs);cursor:pointer;font-size:12px;font-weight:700}
+.size-btn.active{border-color:var(--primary);color:var(--primary-2);background:rgba(255,46,115,.12)}
+#colorDisplay{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+#currentColor{width:42px;height:42px;border:2px solid var(--border-2);border-radius:var(--r-xs);cursor:pointer;flex-shrink:0}
+.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.swatch-c{aspect-ratio:1;border:2px solid transparent;border-radius:5px;cursor:pointer;transition:.1s}
+.swatch-c:hover{border-color:#fff;transform:scale(1.08)}
+.stage-toolbar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bg-2);border-bottom:1px solid var(--border);font-size:12px;color:var(--dim);width:100%;flex-wrap:wrap}
+.stage-toolbar label{color:var(--mute);font-size:12px}
+.canvas-hall{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto;width:100%;position:relative;background:#080511}
+#studioCanvas{image-rendering:pixelated;cursor:crosshair;box-shadow:var(--shadow)}
+.stage-status{display:flex;gap:18px;padding:7px 16px;background:var(--bg-2);border-top:1px solid var(--border);font-size:11px;color:var(--mute);width:100%;font-family:var(--mono)}
+#studioStage{display:flex;flex-direction:column;padding:0;background:var(--bg)}
+.mini-preview{border:1px solid var(--border-2);border-radius:var(--r-xs);background:repeating-conic-gradient(#1a1428 0% 25%,#241a38 0% 50%) 0/16px 16px;width:100%;max-width:180px;display:block;margin:0 auto}
+/* Paint studio */
+.tool-grid-6{grid-template-columns:repeat(6,1fr)}
+#studioHall{position:relative;overflow:hidden}
+#studioCanvas{position:absolute;left:0;top:0;box-shadow:var(--shadow);touch-action:none}
+.shape-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.shape-btn{aspect-ratio:1;border:1px solid var(--border-2);background:var(--panel-2);color:var(--dim);border-radius:var(--r-xs);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:.12s}
+.shape-btn:hover{border-color:var(--accent);color:var(--text)}
+.shape-btn.active{border-color:var(--primary);background:rgba(255,46,115,.14);color:var(--primary-2)}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.emoji-btn{aspect-ratio:1;border:1px solid transparent;background:var(--panel-2);border-radius:5px;cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center}
+.emoji-btn:hover{border-color:var(--accent)}
+.emoji-btn.active{border-color:var(--primary);background:rgba(255,46,115,.14)}
+#studioTextEditor{position:absolute;display:none;background:transparent;border:1px dashed var(--primary);color:#000;padding:0;margin:0;resize:none;overflow:hidden;white-space:pre;line-height:1.15;outline:none;z-index:5;box-shadow:0 0 0 2000px rgba(0,0,0,.04)}
+.tool-btn{font-size:15px}
+
+/* ---------- Recolor ---------- */
+.color-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.color-row .sw{width:38px;height:38px;border-radius:var(--r-xs);border:2px solid var(--border-2);flex-shrink:0}
+input[type=color]{width:100%;height:40px;border:1px solid var(--border-2);border-radius:var(--r-xs);background:#0d0818;cursor:pointer;padding:3px}
+.rule{display:flex;align-items:center;gap:8px;background:var(--panel-2);padding:8px 10px;border-radius:var(--r-xs);font-size:12px;font-family:var(--mono)}
+.rule .mini{width:20px;height:20px;border-radius:4px;border:1px solid var(--border-2);flex-shrink:0}
+.rule .arrow{color:var(--primary);font-weight:800}
+.rule .rm{margin-left:auto;background:none;border:none;color:var(--mute);cursor:pointer;font-size:17px;line-height:1}
+.rule .rm:hover{color:var(--danger)}
+.recolor-hall{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;width:100%;position:relative;background:repeating-conic-gradient(#150f24 0% 25%,#1b1430 0% 50%) 0/22px 22px}
+#recolorCanvas{image-rendering:pixelated;display:block}
+.pixfloat{position:fixed;padding:6px 10px;background:rgba(22,14,38,.96);border:1px solid var(--primary);border-radius:var(--r-xs);font-size:12px;font-family:var(--mono);pointer-events:none;display:none;z-index:100;white-space:nowrap}
+.pixfloat .pip{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #555;vertical-align:middle;margin-right:5px}
+
+/* ---------- Layers list ---------- */
+.layers-list{display:flex;flex-direction:column;gap:7px}
+.layer-card{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;transition:.15s}
+.layer-card.dragging{opacity:.4}
+.layer-card.drop-hi{border-color:var(--primary);box-shadow:0 0 0 2px rgba(255,46,115,.3)}
+.layer-head{display:flex;align-items:center;gap:8px;padding:9px 10px;user-select:none}
+.drag-h{color:var(--mute);cursor:grab;font-size:13px;letter-spacing:-2px}
+.layer-name-in{flex:1;background:transparent;border:none;color:var(--text);font-size:13px;font-weight:600;padding:3px 5px;border-radius:4px}
+.layer-name-in:hover{background:#0d0818}
+.tcount{font-size:11px;color:var(--dim);background:#0d0818;padding:2px 7px;border-radius:10px;font-weight:700}
+.iconbtn{background:none;border:none;color:var(--mute);cursor:pointer;font-size:14px;padding:3px 5px;border-radius:4px}
+.iconbtn:hover:not(:disabled){color:var(--primary);background:#0d0818}
+.iconbtn:disabled{opacity:.28;cursor:default}
+.iconbtn.off{color:#8a7db0}
+.layer-body{padding:10px;background:#0d0818;border-top:1px solid var(--border);display:none}
+.layer-card.open .layer-body{display:block}
+.trait-list{display:flex;flex-direction:column;gap:5px;max-height:280px;overflow-y:auto;margin-top:4px}
+.trait-row{display:flex;align-items:center;gap:8px;padding:5px;background:var(--panel-2);border-radius:var(--r-xs);font-size:12px}
+.trait-thumb{width:32px;height:32px;object-fit:contain;border-radius:4px;background:repeating-conic-gradient(#241a38 0% 25%,#1a1428 0% 50%) 0/8px 8px;flex-shrink:0}
+.trait-nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trait-w{width:56px;text-align:center;padding:4px;font-size:11px}
+.trait-rar{font-size:10px;color:var(--mute);min-width:42px;text-align:right}
+.trait-pts{font-size:10px;color:var(--gold);min-width:34px;text-align:right;font-weight:700}
+.tabs{display:flex;margin-bottom:11px;background:#0d0818;border-radius:var(--r-xs);padding:3px}
+.tab{flex:1;padding:7px 6px;text-align:center;font-size:11px;font-weight:700;color:var(--mute);cursor:pointer;border-radius:6px;transition:.12s}
+.tab.active{background:var(--panel-2);color:var(--primary-2)}
+.tabpane{display:none}
+.tabpane.active{display:block}
+.mrow{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:12px;color:var(--dim)}
+.mrow label{flex:1;margin:0;font-size:12px}
+.mrow input{width:62px;text-align:center;padding:5px}
+.mini-table{width:100%;font-size:11px;border-collapse:collapse;margin-top:6px}
+.mini-table th{color:var(--mute);text-align:left;padding:4px 6px;border-bottom:1px solid var(--border);font-weight:600}
+.mini-table td{padding:3px 6px;border-bottom:1px solid #170f28}
+.mini-table .v{color:var(--gold);font-weight:700;text-align:right}
+.mini-table .r{color:var(--mute);text-align:right}
+.statbox{background:#0d0818;border:1px solid var(--border);border-radius:var(--r-sm);padding:11px;margin-top:8px}
+.statbox h5{color:var(--primary-2);font-size:11px;margin-bottom:7px;text-transform:uppercase;letter-spacing:.6px}
+.srow{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;color:var(--dim)}
+.srow .v{color:var(--gold);font-weight:700}
+
+/* ---------- Generate preview + gallery ---------- */
+.preview-box{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:12px}
+#genCanvas{display:block;max-width:min(56vh,480px);max-height:56vh;width:auto;height:auto;image-rendering:pixelated;background:repeating-conic-gradient(#1a1428 0% 25%,#241a38 0% 50%) 0/24px 24px;border-radius:var(--r-xs)}
+.preview-meta{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;min-width:340px;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{background:var(--panel-2);border:1px solid var(--border-2);padding:4px 10px;border-radius:20px;font-size:11px;color:var(--dim)}
+.chip b{color:var(--primary-2)}
+.chip .p{color:var(--gold)}
+.pv-controls{display:flex;gap:8px;align-items:center;justify-content:center}
+.pv-idx{font-family:var(--mono);font-size:13px;color:var(--dim);padding:0 10px;min-width:80px;text-align:center}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:6px}
+.gcell{aspect-ratio:1;border:1px solid var(--border);border-radius:var(--r-xs);overflow:hidden;cursor:pointer;position:relative;background:repeating-conic-gradient(#1a1428 0% 25%,#241a38 0% 50%) 0/12px 12px;transition:.12s}
+.gcell:hover{border-color:var(--primary);transform:scale(1.04)}
+.gcell img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.gcell .rk{position:absolute;top:3px;left:3px;font-size:9px;font-weight:800;background:rgba(0,0,0,.7);padding:1px 5px;border-radius:8px;color:var(--gold)}
+
+/* ---------- Empty states ---------- */
+.empty{text-align:center;padding:40px 20px;color:var(--mute);margin:auto}
+.empty svg{width:76px;height:76px;stroke:var(--border-2);margin-bottom:14px}
+.empty h4{color:var(--dim);font-size:16px;margin-bottom:6px}
+.empty p{font-size:13px;line-height:1.5;max-width:340px;margin:0 auto}
+.empty .btn{margin-top:16px}
+
+/* ---------- Progress / distribution bars ---------- */
+.progress-track{background:#0d0818;border-radius:5px;height:9px;overflow:hidden}
+.progress-fill{background:var(--grad);height:100%;width:0%;transition:width .2s}
+.distrow{display:flex;align-items:center;gap:7px;font-size:10px;margin:3px 0}
+.distrow .lab{min-width:64px;color:var(--mute)}
+.distrow .bar{flex:1;background:#0d0818;height:12px;border-radius:3px;overflow:hidden}
+.distrow .bar span{display:block;background:var(--grad);height:100%}
+.distrow .ct{min-width:26px;text-align:right;color:var(--dim)}
+
+/* ---------- Toast ---------- */
+#toast{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(90px);
+  background:var(--panel-2);color:#fff;padding:11px 20px;border-radius:var(--r-sm);font-size:13px;
+  opacity:0;transition:.3s;z-index:400;border:1px solid var(--border-2);box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:9px;max-width:90vw;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{border-color:var(--success)}
+#toast.err{border-color:var(--danger)}
+#toast .i{font-size:15px}
+
+/* ---------- Modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(6,3,12,.78);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:300;padding:20px}
+.overlay.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border-2);border-radius:var(--r);padding:22px;max-width:460px;width:100%;box-shadow:var(--shadow)}
+.modal.wide{max-width:560px}
+.modal h3{color:var(--text);font-size:17px;margin-bottom:6px;display:flex;align-items:center;gap:9px}
+.modal .sub{font-size:13px;color:var(--dim);margin-bottom:16px;line-height:1.5}
+.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
+.seg{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;margin:4px 0}
+.seg-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border-2);border-radius:var(--r-sm);cursor:pointer;transition:.12s}
+.seg-opt:hover{border-color:var(--accent);background:var(--panel-2)}
+.seg-opt.sel{border-color:var(--primary);background:rgba(255,46,115,.1)}
+.seg-opt .nm{flex:1;font-weight:600;font-size:13px}
+.seg-opt .ct{font-size:11px;color:var(--mute)}
+.badge-new{font-size:10px;background:var(--grad);color:#fff;padding:1px 7px;border-radius:10px;font-weight:700}
+
+/* ---------- Footer stepper nav ---------- */
+#footbar{display:flex;align-items:center;gap:10px;padding:9px 20px;background:rgba(18,11,30,.82);border-top:1px solid var(--border);flex-shrink:0;font-size:12px}
+#footbar .flow{display:flex;align-items:center;gap:6px;color:var(--mute);flex-wrap:wrap}
+#footbar .flow b{color:var(--dim)}
+#footbar .spacer{flex:1}
+
+/* Global visible focus for every interactive control (keyboard users) */
+a:focus-visible,[role="button"]:focus-visible,.navlink:focus-visible,.tool-btn:focus-visible,
+.size-btn:focus-visible,.iconbtn:focus-visible,.tab:focus-visible,.swatch-c:focus-visible,
+.gcell:focus-visible,.seg-opt:focus-visible,.pipe-step:focus-visible,.brand:focus-visible,
+.stat-card:focus-visible,.rule .rm:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.navlink .opt{font-size:8px;font-weight:800;letter-spacing:.5px;color:var(--accent);border:1px solid var(--border-2);border-radius:8px;padding:0 5px;text-transform:uppercase}
+
+@media (max-width:1180px){
+  .ws-3{grid-template-columns:270px 1fr}
+  .home-stats{grid-template-columns:repeat(2,1fr)}
+}
+/* Below this width the fixed 3/2-column layout would clip controls, so stack
+   every column full-width and let the whole view scroll. Nothing is hidden. */
+@media (max-width:900px){
+  #viewport{overflow:auto}
+  .workspace{grid-template-columns:1fr !important; height:auto; min-height:100%}
+  .col{overflow:visible; height:auto}
+  .col.side, .col.side.right{border-right:none;border-left:none;border-top:1px solid var(--border)}
+  .col.stage{min-height:60vh}
+  .canvas-hall,.recolor-hall{min-height:52vh}
+  #topnav .lbl{display:none}
+  #topnav{gap:2px}
+  .navlink{padding:8px 9px}
+  .hero h1{font-size:26px}
+  .appbar-right .lbl2{display:none}
+}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ============ APP BAR ============ -->
+<header id="appbar">
+  <div class="brand" onclick="location.hash='#/home'">
+    <svg class="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1a1030"/><path d="M16 4l10.4 6v12L16 28 5.6 22V10z" fill="none" stroke="url(#g)" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 11l6 3.5-6 3.5-6-3.5z" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#ff2e73"/><stop offset="1" stop-color="#8b5cff"/></linearGradient></defs></svg>
+    <div class="txt">
+      <div class="name">FlipThis<b>Foundry</b></div>
+      <div class="by">by Fiend Studios</div>
+    </div>
+  </div>
+  <nav id="topnav">
+    <button class="navlink" data-route="studio" title="Draw pixel-art traits"><span class="stepnum">1</span><span class="lbl">Studio</span></button>
+    <button class="navlink" data-route="recolor" title="Optional - spin off recolored variants"><span class="opt">opt</span><span class="lbl">Recolor</span></button>
+    <button class="navlink" data-route="layers" title="Organize traits into weighted layers"><span class="stepnum">2</span><span class="lbl">Layers</span></button>
+    <button class="navlink" data-route="generate" title="Generate the collection"><span class="stepnum">3</span><span class="lbl">Generate</span></button>
+    <button class="navlink" data-route="export" title="Export images & metadata"><span class="stepnum">4</span><span class="lbl">Export</span></button>
+  </nav>
+  <div class="appbar-right">
+    <span id="saveState" title="Autosaves to this browser"><span class="dot"></span><span id="saveStateTxt">Saved</span></span>
+    <button class="btn btn-ghost btn-sm" id="newProjBtn" title="Start a new project">＋ New</button>
+    <button class="btn btn-ghost btn-sm" id="importProjBtn" title="Open a .ftf project file">📂 Open</button>
+    <button class="btn btn-primary btn-sm" id="saveProjBtn" title="Download project file">💾 Save</button>
+  </div>
+</header>
+
+<!-- ============ VIEWPORT ============ -->
+<main id="viewport">
+
+  <!-- ---------- HOME ---------- -->
+  <section class="view" id="view-home">
+    <div class="home-wrap">
+      <div class="hero">
+        <svg class="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1a1030"/><path d="M16 4l10.4 6v12L16 28 5.6 22V10z" fill="none" stroke="url(#g2)" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 11l6 3.5-6 3.5-6-3.5z" fill="url(#g2)"/><defs><linearGradient id="g2" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#ff2e73"/><stop offset="1" stop-color="#8b5cff"/></linearGradient></defs></svg>
+        <div>
+          <h1>Forge a full <b>NFT collection</b><br>- start to mint-ready.</h1>
+          <p>FlipThisFoundry is an all-in-one studio: draw pixel-art traits, spin off recolored variants, compose weighted layers, then generate and export a complete, metadata-rich collection. Runs entirely in your browser - nothing is uploaded.</p>
+          <div class="tagbar">
+            <span class="pill">100% offline</span>
+            <span class="pill">No sign-up</span>
+            <span class="pill">Rarity &amp; points</span>
+            <span class="pill">CHIP &amp; OpenSea metadata</span>
+            <span class="pill">ZIP export</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="max-width:520px">
+        <label class="fld">Project name</label>
+        <div class="inline">
+          <input type="text" id="homeProjName" placeholder="My Awesome Collection">
+          <button class="btn btn-primary" id="homeStartBtn" style="flex:0 0 auto">Start Creating →</button>
+        </div>
+      </div>
+
+      <div class="section-title">The pipeline</div>
+      <div class="pipeline">
+        <div class="pipe-step" data-route="studio"><div class="n">STEP 1</div><span class="ic">🎨</span><div class="t">Studio</div><div class="d">Draw pixel-art traits with a full editor - brushes, shapes, mirror, palettes.</div></div>
+        <div class="pipe-step" data-route="recolor"><div class="n" style="color:var(--accent)">OPTIONAL</div><span class="ic">🌈</span><div class="t">Recolor</div><div class="d">Swap colors to spin off endless variants of any trait in seconds.</div></div>
+        <div class="pipe-step" data-route="layers"><div class="n">STEP 2</div><span class="ic">🗂️</span><div class="t">Layers</div><div class="d">Organize traits into weighted layers and tune rarity &amp; reward points.</div></div>
+        <div class="pipe-step" data-route="generate"><div class="n">STEP 3</div><span class="ic">⚙️</span><div class="t">Generate</div><div class="d">Produce a unique collection with live preview and full analytics.</div></div>
+        <div class="pipe-step" data-route="export"><div class="n">STEP 4</div><span class="ic">📦</span><div class="t">Export</div><div class="d">Download images, standards-compliant metadata, rarity sheet &amp; project file.</div></div>
+      </div>
+
+      <div class="section-title">This project at a glance</div>
+      <div class="home-stats" id="homeStats"></div>
+
+      <div class="section-title">Jump back in</div>
+      <div class="hero-cta">
+        <button class="btn btn-lg btn-ghost" data-route="studio">🎨 Draw a trait</button>
+        <button class="btn btn-lg btn-ghost" data-route="layers">🗂️ Manage layers</button>
+        <button class="btn btn-lg btn-ghost" data-route="generate">⚙️ Generate collection</button>
+        <button class="btn btn-lg btn-ghost" id="homeImportLayers">📁 Import trait folder</button>
+      </div>
+      <p class="help" style="margin-top:4px">Tip: your work autosaves in this browser. Use <b>💾 Save</b> in the top bar to download a portable <code>.ftf</code> project file you can back up or move between machines.</p>
+    </div>
+  </section>
+
+  <!-- ---------- STUDIO ---------- -->
+  <section class="view" id="view-studio">
+    <div class="workspace ws-3">
+      <div class="col side">
+        <div class="panel">
+          <h3>🖌️ Tools</h3>
+          <div class="tool-grid tool-grid-6" id="toolGrid">
+            <button class="tool-btn active" data-tool="marker" title="Marker (B)">🖊</button>
+            <button class="tool-btn" data-tool="calligraphy" title="Calligraphy pen">✒</button>
+            <button class="tool-btn" data-tool="oil" title="Oil brush">🖌</button>
+            <button class="tool-btn" data-tool="watercolor" title="Watercolor">💧</button>
+            <button class="tool-btn" data-tool="pencil" title="Pencil (N)">✏</button>
+            <button class="tool-btn" data-tool="crayon" title="Crayon">🖍</button>
+            <button class="tool-btn" data-tool="pixel" title="Pixel pen (P)">▦</button>
+            <button class="tool-btn" data-tool="airbrush" title="Spray / airbrush">💨</button>
+            <button class="tool-btn" data-tool="eraser" title="Eraser (E)">🧽</button>
+            <button class="tool-btn" data-tool="fill" title="Fill bucket (G)">🪣</button>
+            <button class="tool-btn" data-tool="eyedropper" title="Eyedropper (I)">💉</button>
+            <button class="tool-btn" data-tool="shapes" title="2D shapes (U)">⬠</button>
+            <button class="tool-btn" data-tool="text" title="Text (T)">🔤</button>
+            <button class="tool-btn" data-tool="sticker" title="Stickers">😀</button>
+            <button class="tool-btn" data-tool="magic" title="Magic select / cutout (M)">✂</button>
+            <button class="tool-btn" data-tool="move" title="Move / transform (V)">✥</button>
+            <button class="tool-btn" data-tool="pan" title="Pan (Space)">✋</button>
+          </div>
+        </div>
+
+        <div class="panel" id="opt-brush">
+          <h3>✏️ Brush</h3>
+          <div class="row"><label class="fld">Thickness <b id="brushSizeVal" style="color:var(--primary-2)">14 px</b></label><input type="range" id="brushSize" min="1" max="400" value="14"></div>
+          <div class="row"><label class="fld">Opacity <b id="brushOpacityVal" style="color:var(--primary-2)">100%</b></label><input type="range" id="brushOpacity" min="1" max="100" value="100"></div>
+          <label class="check" style="margin-top:2px"><input type="checkbox" id="mirrorX"> Mirror X</label>
+          <label class="check" style="margin-top:7px"><input type="checkbox" id="mirrorY"> Mirror Y</label>
+        </div>
+
+        <div class="panel" id="opt-fill" style="display:none">
+          <h3>🪣 Fill</h3>
+          <div class="row"><label class="fld">Tolerance <b id="fillTolVal" style="color:var(--primary-2)">24</b></label><input type="range" id="fillTol" min="0" max="150" value="24"></div>
+          <div class="help">0 fills only the exact color you click. Higher spreads into similar shades.</div>
+        </div>
+
+        <div class="panel" id="opt-shapes" style="display:none">
+          <h3>⬠ Shapes</h3>
+          <div class="shape-grid" id="shapeGrid">
+            <button class="shape-btn active" data-shape="line" title="Line">╱</button>
+            <button class="shape-btn" data-shape="rect" title="Rectangle">▭</button>
+            <button class="shape-btn" data-shape="rrect" title="Rounded rectangle">▢</button>
+            <button class="shape-btn" data-shape="ellipse" title="Ellipse">◯</button>
+            <button class="shape-btn" data-shape="triangle" title="Triangle">△</button>
+            <button class="shape-btn" data-shape="diamond" title="Diamond">◇</button>
+            <button class="shape-btn" data-shape="pentagon" title="Pentagon">⬠</button>
+            <button class="shape-btn" data-shape="hexagon" title="Hexagon">⬡</button>
+            <button class="shape-btn" data-shape="star" title="Star">★</button>
+            <button class="shape-btn" data-shape="heart" title="Heart">♥</button>
+            <button class="shape-btn" data-shape="arrow" title="Arrow">➜</button>
+            <button class="shape-btn" data-shape="lightning" title="Lightning">⚡</button>
+          </div>
+          <label class="check" style="margin-top:10px"><input type="checkbox" id="shapeFill" checked> Fill</label>
+          <div class="row" style="margin-top:6px"><label class="fld">Fill color</label><input type="color" id="shapeFillColor" value="#ff2e73"></div>
+          <label class="check" style="margin-top:4px"><input type="checkbox" id="shapeStroke" checked> Outline</label>
+          <div class="row" style="margin-top:6px"><label class="fld">Outline color</label><input type="color" id="shapeStrokeColor" value="#0b0710"></div>
+          <div class="row"><label class="fld">Outline width <b id="shapeWidthVal" style="color:var(--primary-2)">4</b></label><input type="range" id="shapeWidth" min="1" max="80" value="4"></div>
+          <div class="help">Drag on the canvas to draw. Hold Shift to keep it square or straight.</div>
+        </div>
+
+        <div class="panel" id="opt-text" style="display:none">
+          <h3>🔤 Text</h3>
+          <div class="row"><label class="fld">Font</label>
+            <select id="textFont">
+              <option value="Segoe UI, sans-serif">Sans</option>
+              <option value="Georgia, serif">Serif</option>
+              <option value="'Courier New', monospace">Mono</option>
+              <option value="Impact, sans-serif">Impact</option>
+              <option value="'Comic Sans MS', cursive">Comic</option>
+              <option value="'Brush Script MT', cursive">Script</option>
+            </select></div>
+          <div class="row"><label class="fld">Size <b id="textSizeVal" style="color:var(--primary-2)">64 px</b></label><input type="range" id="textSize" min="8" max="512" value="64"></div>
+          <div class="inline" style="gap:6px;margin-bottom:8px">
+            <button class="btn btn-sm" id="textBold" title="Bold" style="font-weight:800;flex:1">B</button>
+            <button class="btn btn-sm" id="textItalic" title="Italic" style="font-style:italic;flex:1">I</button>
+          </div>
+          <div class="help">Click the canvas to place text, type, then press Apply text (or Esc to cancel).</div>
+          <button class="btn btn-primary btn-block" id="textApply" style="margin-top:8px;display:none">Apply text</button>
+        </div>
+
+        <div class="panel" id="opt-sticker" style="display:none">
+          <h3>😀 Stickers</h3>
+          <div class="row"><label class="fld">Size <b id="stickerSizeVal" style="color:var(--primary-2)">96 px</b></label><input type="range" id="stickerSize" min="16" max="1024" value="96"></div>
+          <div class="subhead">Emoji stamp <span style="text-transform:none;color:var(--mute)">click one, then click canvas</span></div>
+          <div class="emoji-grid" id="emojiGrid"></div>
+          <div class="subhead" style="margin-top:8px">Your image as a sticker</div>
+          <button class="btn btn-block" id="stickerImport">Import image sticker</button>
+          <div class="help">Imported stickers can be moved, scaled, and rotated before you place them.</div>
+          <input type="file" id="stickerInput" accept="image/*" class="hidden">
+        </div>
+
+        <div class="panel" id="opt-magic" style="display:none">
+          <h3>✂ Magic select</h3>
+          <div class="help">Drag a box around what you want to keep. It lifts out as a movable cutout you can reposition, scale, or delete.</div>
+          <label class="check" style="margin-top:9px"><input type="checkbox" id="magicRemoveBg" checked> Remove background</label>
+          <div class="row" style="margin-top:6px"><label class="fld">Background tolerance <b id="magicTolVal" style="color:var(--primary-2)">30</b></label><input type="range" id="magicTol" min="0" max="150" value="30"></div>
+        </div>
+
+        <div class="panel" id="opt-float" style="display:none">
+          <h3>✥ Selection</h3>
+          <div class="help">Drag inside to move. Corner handles scale, the top handle rotates.</div>
+          <div class="grid2" style="margin-top:9px">
+            <button class="btn btn-primary" id="floatCommit">Stamp down</button>
+            <button class="btn btn-danger" id="floatDelete">Delete</button>
+          </div>
+          <button class="btn btn-ghost btn-block" id="floatCancel" style="margin-top:7px">Cancel</button>
+        </div>
+
+        <div class="panel">
+          <h3>🎨 Color</h3>
+          <div id="colorDisplay">
+            <div id="currentColor" style="background:#ff2e73"></div>
+            <div style="flex:1">
+              <input type="text" id="colorHex" value="#ff2e73" style="font-family:var(--mono)">
+              <input type="color" id="colorPicker" value="#ff2e73" class="hidden">
+            </div>
+          </div>
+          <div class="palette" id="palette"></div>
+          <div class="subhead" style="margin-top:9px">Custom <span style="text-transform:none;color:var(--mute)">right-click to remove</span></div>
+          <div class="palette" id="customPalette"></div>
+          <button class="btn btn-sm btn-ghost btn-block" id="addSwatchBtn" style="margin-top:7px">＋ Save current color</button>
+        </div>
+      </div>
+
+      <div class="col stage" id="studioStage">
+        <div class="stage-toolbar">
+          <label>Size</label>
+          <input type="number" id="canvasW" value="512" min="1" max="4096" style="width:66px">
+          <span style="color:var(--mute)">x</span>
+          <input type="number" id="canvasH" value="512" min="1" max="4096" style="width:66px">
+          <select id="canvasPreset" style="width:auto" title="Presets">
+            <option value="">Preset</option>
+            <option value="32">32</option><option value="64">64</option><option value="128">128</option>
+            <option value="256">256</option><option value="512">512</option><option value="1024">1024</option>
+            <option value="2048">2048</option><option value="4096">4096</option>
+          </select>
+          <button class="btn btn-sm" id="canvasApply">Resize</button>
+          <span style="color:var(--border-2)">|</span>
+          <label>Zoom</label>
+          <button class="btn btn-sm btn-ghost btn-icon" id="zoomOutBtn">-</button>
+          <span id="studioZoomLbl" style="min-width:46px;text-align:center">100%</span>
+          <button class="btn btn-sm btn-ghost btn-icon" id="zoomInBtn">+</button>
+          <button class="btn btn-sm btn-ghost" id="zoomFitBtn">Fit</button>
+          <span style="color:var(--border-2)">|</span>
+          <button class="btn btn-sm btn-ghost" id="undoBtn" title="Undo (Ctrl+Z)">↩</button>
+          <button class="btn btn-sm btn-ghost" id="redoBtn" title="Redo (Ctrl+Y)">↪</button>
+          <button class="btn btn-sm btn-ghost" id="rotCwBtn" title="Rotate 90 right">⟳</button>
+          <button class="btn btn-sm btn-ghost" id="flipHBtn" title="Flip horizontal">⇋</button>
+          <button class="btn btn-sm btn-ghost" id="flipVBtn" title="Flip vertical">⇅</button>
+          <button class="btn btn-sm btn-ghost" id="clearCanvasBtn" title="Clear canvas">Clear</button>
+          <label class="check" style="margin-left:4px"><input type="checkbox" id="transparentBg" checked> Transparent</label>
+        </div>
+        <div class="canvas-hall" id="studioHall"><canvas id="studioCanvas"></canvas>
+          <textarea id="studioTextEditor" spellcheck="false"></textarea>
+        </div>
+        <div class="stage-status">
+          <span id="stPos">X:0 Y:0</span>
+          <span id="stPix">-</span>
+          <span id="stSize">512 x 512</span>
+          <span id="stTool" style="color:var(--primary-2)">Marker</span>
+        </div>
+      </div>
+
+      <div class="col side right">
+        <div class="panel">
+          <h3>🚀 Use this artwork</h3>
+          <button class="btn btn-primary btn-block" id="addTraitBtn" style="margin-bottom:8px">＋ Add to a layer</button>
+          <button class="btn btn-block" id="exportTraitBtn">Download PNG</button>
+          <div class="help">Add to a layer drops this artwork straight into your collection as a trait.</div>
+        </div>
+        <div class="panel">
+          <h3>✨ Effects</h3>
+          <div class="row"><label class="fld">Brightness <b id="fxBrightVal">100%</b></label><input type="range" id="fxBright" min="0" max="200" value="100"></div>
+          <div class="row"><label class="fld">Contrast <b id="fxContrastVal">100%</b></label><input type="range" id="fxContrast" min="0" max="200" value="100"></div>
+          <div class="row"><label class="fld">Saturation <b id="fxSatVal">100%</b></label><input type="range" id="fxSat" min="0" max="300" value="100"></div>
+          <div class="row"><label class="fld">Hue <b id="fxHueVal">0°</b></label><input type="range" id="fxHue" min="0" max="360" value="0"></div>
+          <div class="row"><label class="fld">Blur <b id="fxBlurVal">0 px</b></label><input type="range" id="fxBlur" min="0" max="20" value="0"></div>
+          <div class="grid3" style="gap:5px">
+            <button class="btn btn-sm btn-ghost" data-fx="grayscale">Gray</button>
+            <button class="btn btn-sm btn-ghost" data-fx="sepia">Sepia</button>
+            <button class="btn btn-sm btn-ghost" data-fx="invert">Invert</button>
+          </div>
+          <div class="grid2" style="margin-top:7px">
+            <button class="btn btn-primary btn-sm" id="fxApply">Apply</button>
+            <button class="btn btn-ghost btn-sm" id="fxReset">Reset</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>📥 Import &amp; reference</h3>
+          <button class="btn btn-block" id="loadImgBtn" style="margin-bottom:7px">Open image as artwork</button>
+          <div class="grid2">
+            <button class="btn btn-sm" id="loadRefBtn">Reference</button>
+            <button class="btn btn-sm btn-ghost" id="clearRefBtn">Clear ref</button>
+          </div>
+          <label class="check" style="margin-top:8px"><input type="checkbox" id="showRef" checked> Show reference</label>
+          <div class="row" style="margin-top:7px"><label class="fld">Reference opacity</label><input type="range" id="refOpacity" min="5" max="100" value="40"></div>
+          <input type="file" id="imgInput" accept="image/*" class="hidden">
+          <input type="file" id="refInput" accept="image/*" class="hidden">
+        </div>
+        <div class="panel">
+          <h3>👁 Preview</h3>
+          <canvas id="studioPreview" class="mini-preview" width="160" height="160"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- RECOLOR ---------- -->
+  <section class="view" id="view-recolor">
+    <div class="workspace ws-2">
+      <div class="col side">
+        <div class="panel">
+          <h3>🖼 Source</h3>
+          <div class="grid2">
+            <button class="btn" id="recolorLoadBtn">Load image</button>
+            <button class="btn btn-ghost" id="recolorFromTrait">From trait</button>
+          </div>
+          <div class="status-bar help" id="recolorInfo">No image loaded</div>
+          <input type="file" id="recolorInput" accept="image/*" class="hidden">
+        </div>
+        <div class="panel">
+          <h3>💉 Picked color <span class="hint">click canvas</span></h3>
+          <div class="color-row">
+            <div class="sw" id="pickedSw" style="background:#000"></div>
+            <div><div id="pickedHex" style="font-family:var(--mono)">#000000</div><div style="font-size:11px;color:var(--mute)" id="pickedRgb">rgb(0,0,0)</div></div>
+          </div>
+          <div class="grid2">
+            <button class="btn btn-sm" id="useAsFrom" disabled>→ Source</button>
+            <button class="btn btn-sm" id="useAsTo" disabled>→ Target</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>🔁 Swap rule</h3>
+          <div class="row"><label class="fld">Swap FROM</label><input type="color" id="colorFrom" value="#ff0000"></div>
+          <div class="row"><label class="fld">Swap TO</label><input type="color" id="colorTo" value="#0000ff"></div>
+          <div class="row"><label class="fld">Tolerance <span id="tolDisp" style="color:var(--primary-2)">0</span></label><input type="range" id="tolerance" min="0" max="150" value="0"><div class="help">0 = exact color. Higher also swaps nearby shades.</div></div>
+          <div class="row"><label class="fld">Feather / soft blend <span id="featherDisp" style="color:var(--primary-2)">0%</span></label><input type="range" id="feather" min="0" max="100" value="0"><div class="help">Fades the swap toward the tolerance edge - colors further from the source blend in softly instead of a hard cut.</div></div>
+          <label class="check"><input type="checkbox" id="preserveShading"> Preserve shading</label>
+          <div class="help" style="margin-top:5px">Keeps each pixel's original light/shadow so gradients survive the recolor.</div>
+          <button class="btn btn-primary btn-block" id="addRuleBtn" disabled style="margin-top:10px">＋ Add rule</button>
+        </div>
+        <div class="panel">
+          <h3>📋 Rules</h3>
+          <div class="rule-list" id="ruleList" style="display:flex;flex-direction:column;gap:7px;max-height:200px;overflow-y:auto;margin-bottom:10px"><div class="help">No rules yet.</div></div>
+          <label class="check" style="margin-bottom:9px"><input type="checkbox" id="livePreview" checked> Live preview</label>
+          <div class="grid2">
+            <button class="btn btn-primary" id="applySwapBtn" disabled>Bake in</button>
+            <button class="btn btn-ghost" id="clearRulesBtn" disabled>Clear</button>
+          </div>
+          <button class="btn btn-ghost btn-block" id="recolorUndoBtn" disabled style="margin-top:7px">↩ Undo last bake</button>
+        </div>
+        <div class="panel">
+          <h3>💾 Output</h3>
+          <button class="btn btn-primary btn-block" id="saveVariantBtn" disabled style="margin-bottom:8px">＋ Save as trait</button>
+          <button class="btn btn-block" id="recolorExportBtn" disabled>Download PNG</button>
+        </div>
+      </div>
+      <div class="col stage" style="padding:0">
+        <div class="stage-toolbar">
+          <label>Zoom</label>
+          <button class="btn btn-sm btn-ghost" id="recolorZoomOut">−</button>
+          <span id="recolorZoomLbl" style="min-width:48px;text-align:center">100%</span>
+          <button class="btn btn-sm btn-ghost" id="recolorZoomIn">＋</button>
+          <button class="btn btn-sm btn-ghost" id="recolorZoomFit">Fit</button>
+        </div>
+        <div class="recolor-hall" id="recolorHall">
+          <canvas id="recolorCanvas" width="1" height="1"></canvas>
+          <div class="empty" id="recolorEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 14v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></svg>
+            <h4>Nothing to recolor yet</h4>
+            <p>Load an image or pull in a trait you drew in the Studio, then define color-swap rules.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- LAYERS ---------- -->
+  <section class="view" id="view-layers">
+    <div class="workspace ws-3">
+      <div class="col side">
+        <div class="panel">
+          <h3>📁 Add traits</h3>
+          <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden">
+          <input type="file" id="layerImgInput" accept="image/*" multiple class="hidden">
+          <button class="btn btn-primary btn-block" id="importFolderBtn" style="margin-bottom:8px">Import trait folder</button>
+          <button class="btn btn-block" id="addLayerBtn" style="margin-bottom:8px">＋ New empty layer</button>
+          <div class="help">A trait folder holds one sub-folder per layer (e.g. <code>/Background</code>, <code>/Body</code>, <code>/Eyes</code>). Filenames like <code>Blue#30.png</code> set rarity weight. You can also draw traits in the Studio.</div>
+        </div>
+        <div class="panel" id="statsPanel">
+          <h3>📊 Statistics</h3>
+          <div class="grid2" id="statsGrid" style="font-size:12px"></div>
+        </div>
+      </div>
+
+      <div class="col stage" style="align-items:stretch;padding:16px;background:var(--bg)">
+        <div class="panel" style="flex:1;display:flex;flex-direction:column">
+          <h3>🗂️ Layers <span class="hint">drag ⋮⋮ to reorder - top = back, bottom = front</span></h3>
+          <div class="layers-list" id="layersList" style="flex:1"></div>
+          <div class="empty hidden" id="layersEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            <h4>No layers yet</h4>
+            <p>Import a trait folder, add an empty layer, or draw a trait in the Studio and send it here.</p>
+            <button class="btn btn-primary" id="layersEmptyImport">Import trait folder</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col side right">
+        <div class="panel">
+          <h3>🏆 Points &amp; rewards <span class="hint">optional</span></h3>
+          <div class="tabs" id="ptTabs">
+            <div class="tab active" data-tab="formula">Formula</div>
+            <div class="tab" data-tab="multiplier">Combos</div>
+            <div class="tab" data-tab="preview">Preview</div>
+          </div>
+          <div class="tabpane active" id="pt-formula">
+            <div class="row"><label class="fld">Base points</label><input type="number" id="ptBase" value="100" min="1"><div class="help">Scales all point values up or down.</div></div>
+            <div class="row"><label class="fld">Rarity exponent: <b id="ptExpVal" style="color:var(--primary-2)">1.5</b></label><input type="range" id="ptExp" min="0.5" max="3" step="0.1" value="1.5"><div class="help">Higher = rare traits worth exponentially more.</div></div>
+            <div class="statbox" style="font-size:11px">Formula: <b style="color:var(--primary-2)">points = base ÷ rarity%<sup>exp</sup></b><br><span style="color:var(--mute)">A 5% trait ≈ <b id="ptExample" style="color:var(--gold)">89 pts</b></span></div>
+          </div>
+          <div class="tabpane" id="pt-multiplier">
+            <div class="row"><label class="fld">Rare threshold %</label><input type="number" id="ptRare" value="5" min="1" max="50"><div class="help">Traits rarer than this count toward combo bonuses.</div></div>
+            <div class="subhead">Combo multipliers</div>
+            <div class="mrow"><label>0-1 rare traits</label><input type="number" id="ptM0" value="1" min="0" step="0.1">×</div>
+            <div class="mrow"><label>2 rare traits</label><input type="number" id="ptM2" value="1.5" min="0" step="0.1">×</div>
+            <div class="mrow"><label>3 rare traits</label><input type="number" id="ptM3" value="2" min="0" step="0.1">×</div>
+            <div class="mrow"><label>4+ rare traits</label><input type="number" id="ptM4" value="3" min="0" step="0.1">×</div>
+          </div>
+          <div class="tabpane" id="pt-preview">
+            <div class="help" style="margin-bottom:8px">Live points from current weights.</div>
+            <div id="ptPreview" style="max-height:360px;overflow-y:auto"><div class="help">Add layers to preview points.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- GENERATE ---------- -->
+  <section class="view" id="view-generate">
+    <div class="workspace ws-3">
+      <div class="col side">
+        <div class="panel">
+          <h3>⚙️ Output settings</h3>
+          <div class="grid2">
+            <div class="row"><label class="fld">Count</label><input type="number" id="genCount" value="100" min="1" max="10000"></div>
+            <div class="row"><label class="fld">Start #</label><input type="number" id="genStart" value="1" min="1"></div>
+          </div>
+          <div class="grid2">
+            <div class="row"><label class="fld">Width</label><input type="number" id="genW" value="512" min="1" max="8192"></div>
+            <div class="row"><label class="fld">Height</label><input type="number" id="genH" value="512" min="1" max="8192"></div>
+          </div>
+          <div class="row"><label class="fld">Image format</label><select id="genFormat"><option value="image/png">PNG (recommended)</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></div>
+          <label class="check" style="margin-top:4px"><input type="checkbox" id="genUnique" checked> Force unique combinations</label>
+          <label class="check" style="margin-top:8px"><input type="checkbox" id="genSha" checked> Include SHA-256 hash</label>
+          <label class="check" style="margin-top:8px"><input type="checkbox" id="genPixel" checked> Pixel-perfect scaling (no blur)</label>
+        </div>
+        <div class="panel">
+          <h3>🏷 Naming</h3>
+          <div class="row"><label class="fld">Name template</label><input type="text" id="nameTpl" value="#{n}"><div class="help"><code>{n}</code> = number, <code>{total}</code> = total. e.g. <code>Fiend #{n}</code></div></div>
+        </div>
+        <div class="panel">
+          <h3>🚀 Generate</h3>
+          <button class="btn btn-success btn-block btn-lg" id="generateBtn" disabled>Generate Collection</button>
+          <div class="help" id="genHint" style="margin-top:9px">Add at least one layer with traits to enable generation.</div>
+        </div>
+      </div>
+
+      <div class="col stage">
+        <div class="empty" id="genEmpty">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
+          <h4>No preview yet</h4>
+          <p>Build layers first, then shuffle a preview or generate the full collection.</p>
+          <button class="btn btn-primary" data-route="layers">Go to Layers</button>
+        </div>
+        <div class="preview-box hidden" id="genPreviewBox"><canvas id="genCanvas" width="512" height="512"></canvas></div>
+        <div class="pv-controls hidden" id="genControls">
+          <button class="btn btn-ghost" id="pvPrev">◀ Prev</button>
+          <span class="pv-idx" id="pvIdx">preview</span>
+          <button class="btn btn-ghost" id="pvNext">Next ▶</button>
+          <button class="btn btn-primary" id="pvShuffle">🎲 Shuffle</button>
+        </div>
+        <div class="preview-meta hidden" id="genMeta">
+          <h4 id="pvName" style="color:var(--primary-2)">Preview</h4>
+          <div style="font-size:11px;color:var(--mute);font-family:var(--mono)" id="pvDna">DNA -</div>
+          <div class="chips" id="pvChips"></div>
+        </div>
+      </div>
+
+      <div class="col side right">
+        <div class="panel">
+          <h3>🖼 Collection gallery</h3>
+          <div id="galleryEmpty" class="help">Generate to populate the gallery. Click any item to inspect it.</div>
+          <div class="gallery" id="gallery"></div>
+        </div>
+        <div class="panel" id="genStatsPanel" style="display:none">
+          <h3>📈 Analytics</h3>
+          <div id="genStats"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- EXPORT ---------- -->
+  <section class="view" id="view-export">
+    <div class="workspace ws-2">
+      <div class="col side">
+        <div class="panel">
+          <h3>💎 Collection metadata</h3>
+          <div class="row"><label class="fld">Collection name *</label><input type="text" id="collName" placeholder="My Awesome Collection"></div>
+          <div class="row"><label class="fld">Collection ID</label><div class="inline"><input type="text" id="collId" placeholder="auto-generated" style="font-family:var(--mono);font-size:12px"><button class="btn btn-sm" id="genIdBtn" style="flex:0 0 auto">New</button></div></div>
+          <div class="row"><label class="fld">Description</label><textarea id="collDesc" placeholder="Describe the collection…"></textarea></div>
+          <div class="row"><label class="fld">Icon URL</label><input type="text" id="collIcon" placeholder="ipfs://… or https://…"></div>
+          <div class="row"><label class="fld">Banner URL</label><input type="text" id="collBanner" placeholder="ipfs://… or https://…"></div>
+          <div class="grid2">
+            <div class="row"><label class="fld">Website</label><input type="text" id="collWebsite" placeholder="https://…"></div>
+            <div class="row"><label class="fld">Twitter / X</label><input type="text" id="collTwitter" placeholder="@handle"></div>
+          </div>
+          <div class="row"><label class="fld">Discord</label><input type="text" id="collDiscord" placeholder="https://discord.gg/…"></div>
+        </div>
+      </div>
+      <div class="col stage" style="align-items:stretch;padding:16px;overflow-y:auto">
+        <div class="empty" id="exportEmpty" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <h4>Nothing to export yet</h4>
+          <p>Generate your collection first - then come back to download images, standards-compliant metadata, and your rarity sheet. Your metadata settings on this page are saved and ready.</p>
+          <button class="btn btn-primary" data-route="generate">Go to Generate</button>
+        </div>
+        <div class="grid2" id="exportContent" style="align-items:start;gap:14px">
+          <div class="panel">
+            <h3>🪙 NFT metadata</h3>
+            <div class="row"><label class="fld">Standard</label>
+              <select id="metaFormat">
+                <option value="CHIP-0007">Chia · CHIP-0007 (standard)</option>
+                <option value="CHIP-0015">Chia · CHIP-0015 (schema.org)</option>
+                <option value="CHIP-0021">Chia · CHIP-0021 (fusion)</option>
+                <option value="ERC-721">EVM / OpenSea · ERC-721</option>
+              </select>
+            </div>
+            <div class="row"><label class="fld">NFT description</label><textarea id="nftDesc" placeholder="Description applied to each NFT…"></textarea></div>
+            <div class="row"><label class="fld">Minting tool tag</label><input type="text" id="mintTool" value="FlipThisFoundry/1.0"></div>
+            <label class="check"><input type="checkbox" id="sensitive"> Sensitive content (NSFW)</label>
+            <div id="ercFields" style="display:none;margin-top:11px">
+              <div class="row"><label class="fld">Image base URI <span style="color:var(--mute)">(ERC-721)</span></label><input type="text" id="ercBase" placeholder="ipfs://CID/"><div class="help">Each token's <code>image</code> becomes <code>&lt;base&gt;&lt;n&gt;.png</code>.</div></div>
+              <div class="row"><label class="fld">External URL</label><input type="text" id="ercExternal" placeholder="https://…"></div>
+            </div>
+            <div id="chipFields" style="margin-top:11px">
+              <div class="row"><label class="fld">Content @type</label><select id="dataType"><option>ImageObject</option><option>DigitalDocument</option><option>WebContent</option><option>ComicBook</option><option>VideoObject</option><option>AudioObject</option></select></div>
+              <div class="row"><label class="fld">Encoding (MIME)</label><input type="text" id="encFormat" value="image/png"></div>
+              <div class="grid2">
+                <div class="row"><label class="fld">Creator name</label><input type="text" id="creatorName" placeholder="Artist"></div>
+                <div class="row"><label class="fld">Creator type</label><select id="creatorType"><option>Person</option><option>Organization</option></select></div>
+              </div>
+              <div class="row"><label class="fld">Creator URL</label><input type="text" id="creatorUrl" placeholder="https://…"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>📦 Export</h3>
+            <button class="btn btn-success btn-block btn-lg" id="exportZipBtn" disabled style="margin-bottom:9px">Export collection ZIP</button>
+            <div class="help" style="margin-bottom:12px">Bundles <code>/images</code>, <code>/metadata</code>, <code>collection.json</code>, rarity sheet &amp; manifest.</div>
+            <button class="btn btn-block" id="exportMetaBtn" disabled style="margin-bottom:8px">📄 Metadata only (ZIP)</button>
+            <button class="btn btn-block" id="exportCsvBtn" disabled style="margin-bottom:8px">📊 Rarity &amp; points CSV</button>
+            <hr style="border:none;border-top:1px solid var(--border);margin:12px 0">
+            <div class="subhead">Project file</div>
+            <button class="btn btn-block" id="exportProjBtn" style="margin-bottom:8px">💾 Save project (.ftf)</button>
+            <button class="btn btn-block btn-ghost" id="importProjBtn2">📂 Open project (.ftf)</button>
+            <div class="help" style="margin-top:9px">The project file includes your layers, trait images, weights &amp; every setting - a complete backup.</div>
+            <div class="statbox" id="exportStatus"><div class="srow"><span>Generated NFTs</span><span class="v" id="exGenCount">0</span></div><div class="srow"><span>Ready to export</span><span class="v" id="exReady">No</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER STEPPER ============ -->
+<footer id="footbar">
+  <span class="flow">Pipeline: <b>Studio</b> → <b>Recolor</b> → <b>Layers</b> → <b>Generate</b> → <b>Export</b></span>
+  <span class="spacer"></span>
+  <button class="btn btn-sm btn-ghost" id="prevStepBtn">← Back</button>
+  <button class="btn btn-sm btn-primary" id="nextStepBtn">Next →</button>
+</footer>
+
+<!-- ============ SHARED UI ============ -->
+<div id="toast"></div>
+
+<div class="overlay" id="progressOverlay">
+  <div class="modal">
+    <h3 id="progressTitle">Working…</h3>
+    <div class="sub" id="progressStatus">Preparing…</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="modal-actions"><button class="btn btn-danger" id="progressCancel">Cancel</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="confirmOverlay">
+  <div class="modal">
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <div class="sub" id="confirmBody">This action cannot be undone.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="confirmCancel">Cancel</button>
+      <button class="btn btn-primary" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="traitOverlay">
+  <div class="modal wide">
+    <h3>＋ Add trait to collection</h3>
+    <div class="sub">Choose which layer this artwork belongs to, then name it.</div>
+    <div class="row"><label class="fld">Trait name</label><input type="text" id="traitNameIn" placeholder="e.g. Blue Cap"></div>
+    <div class="row"><label class="fld">Rarity weight</label><input type="number" id="traitWeightIn" value="50" min="0" step="1"><div class="help">Relative chance vs other traits in the same layer.</div></div>
+    <label class="fld">Layer</label>
+    <div class="seg" id="traitLayerSeg"></div>
+    <div class="inline" style="margin-top:8px">
+      <input type="text" id="newLayerName" placeholder="…or type a new layer name">
+      <button class="btn btn-sm" id="newLayerAdd" style="flex:0 0 auto">Create</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="traitCancel">Cancel</button>
+      <button class="btn btn-primary" id="traitConfirm">Add trait</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="doneOverlay">
+  <div class="modal wide">
+    <h3>🎉 Collection exported</h3>
+    <div class="sub" id="doneSummary">Your download has started.</div>
+    <div class="statbox" id="doneDetails" style="margin-top:0"></div>
+    <div class="subhead" style="margin-top:14px">Next steps</div>
+    <div class="help" style="line-height:1.7">
+      1. Keep a backup - <b>Save project (.ftf)</b> so you can regenerate or tweak later.<br>
+      2. Upload the <code>images/</code> and <code>metadata/</code> folders to IPFS (e.g. NFT.Storage, Pinata).<br>
+      3. Mint with your marketplace's bulk minter, keeping each token number aligned between image and JSON.
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="doneSaveProj">💾 Save project</button>
+      <button class="btn btn-primary" id="doneClose">Done</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="projFileInput" accept=".ftf,.json,application/json" class="hidden">
+
+<script>
+/* =====================================================================
+   FlipThisFoundry - by Fiend Studios
+   Single-file NFT collection studio. No dependencies, fully offline.
+   ===================================================================== */
+'use strict';
+
+/* ------------------------------------------------------------------ *
+ * 1. UTILITIES
+ * ------------------------------------------------------------------ */
+const $  = (id) => document.getElementById(id);
+const el = (sel, root=document) => root.querySelector(sel);
+const els= (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const clamp = (v,min,max) => Math.max(min, Math.min(max, v));
+const now = () => Date.now();
+
+function uuid(){
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16);
+  });
+}
+function rid(p){ return p + '-' + Math.random().toString(36).slice(2,9); }
+function safeName(s){ return (s||'collection').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'') || 'collection'; }
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function toast(msg, type){
+  const t = $('toast');
+  const icon = type==='err' ? '⚠️' : type==='ok' ? '✅' : 'ℹ️';
+  t.innerHTML = '<span class="i">'+icon+'</span><span>'+escapeHtml(msg)+'</span>';
+  t.className = 'show' + (type ? ' '+type : '');
+  clearTimeout(t._t);
+  t._t = setTimeout(()=> t.className = t.className.replace('show','').trim(), type==='err'?4000:2600);
+}
+
+async function sha256Hex(buffer){
+  const h = await crypto.subtle.digest('SHA-256', buffer);
+  return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function download(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=> URL.revokeObjectURL(url), 4000);
+}
+
+/* Color helpers */
+function hexToRgb(hex){ hex=hex.replace('#',''); if(hex.length===3) hex=hex.split('').map(c=>c+c).join(''); const n=parseInt(hex,16); return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}; }
+function rgbToHex(r,g,b){ return '#'+[r,g,b].map(v=>clamp(v|0,0,255).toString(16).padStart(2,'0')).join(''); }
+
+/* Image (re)construction from a data URL, cached on the trait object */
+function imageFromDataUrl(dataUrl){
+  return new Promise((resolve,reject)=>{
+    const img = new Image();
+    img.onload = ()=>resolve(img);
+    img.onerror = ()=>reject(new Error('image decode failed'));
+    img.src = dataUrl;
+  });
+}
+function fileToDataUrl(file){
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+    r.onload = ()=>resolve(r.result);
+    r.onerror = ()=>reject(r.error||new Error('read failed'));
+    r.readAsDataURL(file);
+  });
+}
+function dataUrlToBytes(dataUrl){
+  const base64 = dataUrl.split(',')[1] || '';
+  const bin = atob(base64);
+  const out = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+
+/* --- Minimal store-only ZIP writer (no dependency, fully offline) --- */
+const CRC_TABLE = (()=>{ const t=new Uint32Array(256);
+  for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); t[n]=c>>>0; } return t; })();
+function crc32(bytes){ let c=0xFFFFFFFF; for(let i=0;i<bytes.length;i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c>>>8); return (c ^ 0xFFFFFFFF)>>>0; }
+function buildZip(files){
+  const enc = new TextEncoder();
+  const u16 = v => [v&255,(v>>8)&255];
+  const u32 = v => [v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  // valid DOS date/time so strict extractors don't flag a zeroed timestamp
+  const dt=new Date();
+  const dosTime=(dt.getHours()<<11)|(dt.getMinutes()<<5)|(dt.getSeconds()>>1);
+  const dosDate=((Math.max(1980,dt.getFullYear())-1980)<<9)|((dt.getMonth()+1)<<5)|dt.getDate();
+  const parts = [], central = [];
+  let offset = 0, count = 0;
+  for (const f of files){
+    const nameB = enc.encode(f.name);
+    const data = f.data instanceof Uint8Array ? f.data : enc.encode(String(f.data));
+    const crc = crc32(data);
+    // general-purpose bit 11 (0x0800) = filenames are UTF-8
+    const local = new Uint8Array([].concat(
+      u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(dosTime), u16(dosDate),
+      u32(crc), u32(data.length), u32(data.length), u16(nameB.length), u16(0)));
+    parts.push(local, nameB, data);
+    const cent = new Uint8Array([].concat(
+      u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(dosTime), u16(dosDate),
+      u32(crc), u32(data.length), u32(data.length),
+      u16(nameB.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset)));
+    central.push(cent, nameB);
+    offset += local.length + nameB.length + data.length;
+    count++;
+  }
+  let centralSize = 0; central.forEach(c=>centralSize+=c.length);
+  const eocd = new Uint8Array([].concat(
+    u32(0x06054b50), u16(0), u16(0), u16(count), u16(count),
+    u32(centralSize), u32(offset), u16(0)));
+  return new Blob([...parts, ...central, eocd], {type:'application/zip'});
+}
+
+/* ------------------------------------------------------------------ *
+ * 2. STATE
+ * ------------------------------------------------------------------ */
+const LS_KEY = 'flipthisfoundry.project.v1';
+const LS_PAL = 'flipthisfoundry.palette.v1';
+const LS_SCRATCH = 'flipthisfoundry.studio.v1';
+const MINT_TOOL = 'FlipThisFoundry/1.0';
+const MAX_COUNT = 10000, MAX_DIM = 8192;
+
+function defaultProject(){
+  return {
+    app: 'FlipThisFoundry', version: 1,
+    meta: { name:'', id:uuid(), description:'', icon:'', banner:'', website:'', twitter:'', discord:'', created:now(), modified:now() },
+    nft: { nameTemplate:'#{n}', description:'', mintingTool:MINT_TOOL, sensitive:false,
+           format:'CHIP-0007', dataType:'ImageObject', encodingFormat:'image/png',
+           creatorName:'', creatorUrl:'', creatorType:'Person', ercBase:'', ercExternal:'' },
+    generation: { count:100, startNum:1, width:512, height:512, format:'image/png',
+                  forceUnique:true, includeSha:true, pixelPerfect:true },
+    pointsConfig: { basePoints:100, exponent:1.5, rareThresholdPct:5, multipliers:{0:1,1:1,2:1.5,3:2,4:3} },
+    layers: []
+  };
+}
+
+const App = {
+  project: defaultProject(),
+  generated: [],       // { dna, combo:[{layer,trait}], blob, url, metadata, score }
+  previewCombo: null,
+  previewIndex: 0,
+  cancel: false,
+  dirty: false,
+  route: 'home',
+  traitPending: null,  // dataUrl awaiting "add to layer"
+  customPalette: []
+};
+
+/* Serialize the project to a plain, saveable object (images as data URLs). */
+function serializeProject(){
+  const p = App.project;
+  p.meta.modified = now();
+  return {
+    app:'FlipThisFoundry', version:1,
+    meta:{...p.meta}, nft:{...p.nft}, generation:{...p.generation},
+    pointsConfig:{ basePoints:p.pointsConfig.basePoints, exponent:p.pointsConfig.exponent,
+      rareThresholdPct:p.pointsConfig.rareThresholdPct, multipliers:{...p.pointsConfig.multipliers} },
+    layers: p.layers.map(l => ({
+      id:l.id, name:l.name, traitType:l.traitType, enabled:l.enabled, expanded:!!l.expanded,
+      traits: l.traits.map(t => ({ id:t.id, name:t.name, weight:t.weight, dataUrl:t.dataUrl }))
+    }))
+  };
+}
+
+/* Load a serialized project object into App, decoding trait images. */
+async function loadProjectData(obj){
+  const base = defaultProject();
+  const p = {
+    app:'FlipThisFoundry', version:1,
+    meta:  Object.assign(base.meta,  obj.meta||{}),
+    nft:   Object.assign(base.nft,   obj.nft||{}),
+    generation: Object.assign(base.generation, obj.generation||{}),
+    pointsConfig: Object.assign(base.pointsConfig, obj.pointsConfig||{},
+      { multipliers: Object.assign({...base.pointsConfig.multipliers}, (obj.pointsConfig||{}).multipliers||{}) }),
+    layers: (obj.layers||[]).map(l => ({
+      id: l.id||rid('layer'), name:l.name||'Layer', traitType:l.traitType||l.name||'Layer',
+      enabled: l.enabled!==false, expanded:!!l.expanded,
+      traits: (l.traits||[]).filter(t=>t.dataUrl).map(t => ({
+        id:t.id||rid('trait'), name:t.name||'Trait', weight:Number(t.weight)||1, dataUrl:t.dataUrl, _img:null
+      }))
+    }))
+  };
+  if (!p.meta.id) p.meta.id = uuid();
+  // free any object URLs from a prior generated session before replacing state
+  App.generated.forEach(it=>{ if(it.url) URL.revokeObjectURL(it.url); });
+  App.project = p;
+  App.generated = []; App.previewCombo = null; App.previewIndex = 0;
+  if (typeof App.resetStudio==='function') App.resetStudio();
+  if (typeof App.resetRecolor==='function') App.resetRecolor();
+  const failed = await decodeAllTraitImages();
+  syncAllFromState();
+  if (failed) toast(failed+' trait image'+(failed===1?'':'s')+' could not be decoded and were removed.', 'err');
+}
+
+/* Ensure every trait has a decoded _img. Drops traits whose image fails to
+   decode so metadata can never claim a trait the artwork lacks. Returns the
+   number of dropped traits. */
+async function decodeAllTraitImages(){
+  const jobs = [];
+  for (const layer of App.project.layers){
+    for (const t of layer.traits){
+      if (!t._img && t.dataUrl){
+        jobs.push(imageFromDataUrl(t.dataUrl).then(img=>{ t._img = img; }).catch(()=>{ t._img = null; }));
+      }
+    }
+  }
+  await Promise.all(jobs);
+  let dropped = 0;
+  for (const layer of App.project.layers){
+    const before = layer.traits.length;
+    layer.traits = layer.traits.filter(t => t._img);
+    dropped += before - layer.traits.length;
+  }
+  return dropped;
+}
+
+/* ------------------------------------------------------------------ *
+ * 3. PERSISTENCE  (autosave to localStorage + dirty tracking)
+ * ------------------------------------------------------------------ */
+let autosaveTimer = null, autosaveFailed = false;
+function setSaveState(state){ // 'saved' | 'dirty' | 'error'
+  const box = $('saveState'), txt = $('saveStateTxt');
+  box.className = state==='saved' ? '' : state;
+  txt.textContent = state==='saved' ? 'Saved' : state==='error' ? 'Autosave off' : 'Saving…';
+}
+function markDirty(){
+  App.dirty = true;
+  // don't lie: keep showing "Autosave off" until a retry actually succeeds
+  setSaveState(autosaveFailed ? 'error' : 'dirty');
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(persistLocal, 600);
+}
+function persistLocal(){
+  // Always retry - if the project later shrinks below quota, autosave recovers.
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(serializeProject()));
+    App.dirty = false;
+    if (autosaveFailed){ autosaveFailed = false; toast('Autosave restored','ok'); }
+    setSaveState('saved');
+    return true;
+  } catch(e){
+    if (!autosaveFailed){
+      autosaveFailed = true;
+      toast('Project too large to autosave here - use 💾 Save to keep a file backup.', 'err');
+    }
+    setSaveState('error');
+    return false;
+  }
+}
+function restoreLocal(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e){}
+  return null;
+}
+function persistPalette(){ try{ localStorage.setItem(LS_PAL, JSON.stringify(App.customPalette)); }catch(e){} }
+
+window.addEventListener('beforeunload', ()=>{ if (App.dirty) persistLocal(); });
+
+/* ------------------------------------------------------------------ *
+ * 4. SHARED UI  - progress, confirm, add-trait modal
+ * ------------------------------------------------------------------ */
+function showProgress(title, status){
+  $('progressTitle').textContent = title;
+  $('progressStatus').textContent = status||'';
+  $('progressFill').style.width = '0%';
+  $('progressOverlay').classList.add('show');
+}
+function updateProgress(ratio, status){
+  $('progressFill').style.width = clamp(ratio*100,0,100) + '%';
+  if (status!=null) $('progressStatus').textContent = status;
+}
+function hideProgress(){ $('progressOverlay').classList.remove('show'); }
+
+function confirmDialog(title, body, okLabel){
+  return new Promise(resolve=>{
+    $('confirmTitle').textContent = title;
+    $('confirmBody').textContent = body;
+    $('confirmOk').textContent = okLabel||'Confirm';
+    const ov = $('confirmOverlay');
+    ov.classList.add('show');
+    const done = (val)=>{ ov.classList.remove('show'); $('confirmOk').onclick=null; $('confirmCancel').onclick=null; ov.onclick=null; ov._esc=null; resolve(val); };
+    $('confirmOk').onclick = ()=>done(true);
+    $('confirmCancel').onclick = ()=>done(false);
+    ov.onclick = e=>{ if(e.target===ov) done(false); };
+    ov._esc = ()=>done(false);
+    setTimeout(()=>$('confirmOk').focus(), 30);
+  });
+}
+/* Global Escape closes the top-most open overlay (progress excluded) */
+document.addEventListener('keydown', e=>{
+  if (e.key!=='Escape') return;
+  const open = els('.overlay.show').filter(o=>o.id!=='progressOverlay');
+  const top = open[open.length-1];
+  if (!top) return;
+  if (typeof top._esc==='function'){ top._esc(); return; }
+  if (top.id==='traitOverlay'){ $('traitCancel').click(); return; }
+  if (top.id==='doneOverlay'){ $('doneClose').click(); return; }
+  const x = el('[data-x]', top); if (x) x.click();
+});
+/* Div-based controls (tabs, swatches, gallery cells, layer picker, pipeline,
+   brand) act as buttons for keyboard users: Enter/Space activates focus. */
+document.addEventListener('keydown', e=>{
+  if (e.key!=='Enter' && e.key!==' ') return;
+  const t = e.target;
+  if (t && t.matches && t.matches('.tab,.swatch-c,.gcell,.seg-opt,.pipe-step,.brand,.stat-card')){
+    e.preventDefault(); t.click();
+  }
+});
+/* Give div-based controls button semantics + tab focus (idempotent). */
+function applyA11y(){
+  els('.tab,.swatch-c,.gcell,.seg-opt,.pipe-step,.brand,.stat-card').forEach(n=>{
+    if(!n.hasAttribute('role')){ n.setAttribute('role','button'); n.setAttribute('tabindex','0'); }
+  });
+}
+/* Associate every free-standing .fld label with the form control after it. */
+function associateLabels(){
+  let n=0;
+  els('label.fld').forEach(lbl=>{
+    let ctl=lbl.nextElementSibling;
+    if(ctl && /^(DIV|SPAN)$/.test(ctl.tagName)) ctl = el('input,select,textarea', ctl);
+    if(ctl && /^(INPUT|SELECT|TEXTAREA)$/.test(ctl.tagName)){
+      if(!ctl.id) ctl.id = 'fld-auto-'+(n++);
+      lbl.setAttribute('for', ctl.id);
+    }
+  });
+}
+
+/* Add-trait flow (used by Studio & Recolor) */
+let traitLayerChoice = null;
+function openAddTrait(dataUrl, suggestedName){
+  App.traitPending = dataUrl;
+  traitLayerChoice = App.project.layers[0] ? App.project.layers[0].id : null;
+  $('traitNameIn').value = suggestedName || '';
+  $('traitWeightIn').value = 50;
+  $('newLayerName').value = '';
+  renderTraitLayerSeg();
+  const ov=$('traitOverlay');
+  ov.classList.add('show');
+  ov.onclick=e=>{ if(e.target===ov) $('traitCancel').click(); };
+  setTimeout(()=>$('traitNameIn').focus(), 30);
+}
+function renderTraitLayerSeg(){
+  const seg = $('traitLayerSeg');
+  if (App.project.layers.length === 0){
+    seg.innerHTML = '<div class="help">No layers yet - create one below.</div>';
+    return;
+  }
+  seg.innerHTML = App.project.layers.map(l =>
+    `<div class="seg-opt ${l.id===traitLayerChoice?'sel':''}" data-id="${l.id}">
+       <span class="nm">${escapeHtml(l.traitType||l.name)}</span>
+       <span class="ct">${l.traits.length} trait${l.traits.length===1?'':'s'}</span>
+     </div>`).join('');
+  els('.seg-opt', seg).forEach(o => o.onclick = ()=>{ traitLayerChoice = o.dataset.id; renderTraitLayerSeg(); });
+  applyA11y();
+}
+$('newLayerAdd').onclick = ()=>{
+  const name = $('newLayerName').value.trim();
+  if (!name){ toast('Type a layer name first','err'); return; }
+  const layer = createLayer(name);
+  traitLayerChoice = layer.id;
+  $('newLayerName').value = '';
+  renderTraitLayerSeg();
+  markDirty();
+};
+$('traitCancel').onclick = ()=>{ $('traitOverlay').classList.remove('show'); App.traitPending=null; };
+$('traitConfirm').onclick = async ()=>{
+  const name = $('traitNameIn').value.trim();
+  let weight = Number($('traitWeightIn').value); if(!Number.isFinite(weight)||weight<0) weight=50;
+  if (!name){ toast('Give the trait a name','err'); return; }
+  if (!traitLayerChoice){ toast('Pick or create a layer','err'); return; }
+  const layer = App.project.layers.find(l=>l.id===traitLayerChoice);
+  if (!layer){ toast('Layer not found','err'); return; }
+  const trait = { id:rid('trait'), name, weight, dataUrl:App.traitPending, _img:null };
+  try { trait._img = await imageFromDataUrl(trait.dataUrl); } catch(e){}
+  layer.traits.push(trait);
+  layer.traits.sort((a,b)=>a.name.localeCompare(b.name));
+  $('traitOverlay').classList.remove('show');
+  App.traitPending = null;
+  markDirty();
+  if (App.route==='layers') renderLayers();
+  toast('Added “'+name+'” to '+(layer.traitType||layer.name), 'ok');
+};
+
+function createLayer(name){
+  const layer = { id:rid('layer'), name, traitType:name, enabled:true, expanded:false, traits:[] };
+  App.project.layers.push(layer);
+  if (App.route==='layers') renderLayers();
+  return layer;
+}
+
+/* ------------------------------------------------------------------ *
+ * 5. ROUTER
+ * ------------------------------------------------------------------ */
+const ROUTES = ['home','studio','recolor','layers','generate','export'];
+// Recolor is optional, so the linear Back/Next stepper skips it. It is still
+// fully reachable from the top nav; when on Recolor, Back=Studio, Next=Layers.
+const STEP_ROUTES = ['studio','layers','generate','export'];
+const onEnter = {}; // route -> fn
+
+function go(route){ location.hash = '#/' + route; }
+function currentRoute(){
+  const h = (location.hash||'').replace(/^#\/?/, '');
+  return ROUTES.includes(h) ? h : 'home';
+}
+function stepNeighbors(route){
+  if (route==='recolor') return { prev:'studio', next:'layers' };
+  const i = STEP_ROUTES.indexOf(route);
+  return { prev: i>0 ? STEP_ROUTES[i-1] : (i===0 ? 'home' : null),
+           next: (i>=0 && i<STEP_ROUTES.length-1) ? STEP_ROUTES[i+1] : null };
+}
+function renderRoute(){
+  const route = currentRoute();
+  App.route = route;
+  els('.view').forEach(v => v.classList.toggle('active', v.id === 'view-'+route));
+  els('#topnav .navlink').forEach(n => n.classList.toggle('active', n.dataset.route===route));
+  const { prev, next } = stepNeighbors(route);
+  const fb = $('footbar'); fb.style.display = route==='home' ? 'none' : 'flex';
+  $('prevStepBtn').style.visibility = prev ? 'visible':'hidden';
+  $('nextStepBtn').style.visibility = next ? 'visible':'hidden';
+  $('prevStepBtn').textContent = prev ? (prev==='home' ? '← Home' : '← '+cap(prev)) : '← Back';
+  $('nextStepBtn').textContent = next ? ('Next: '+cap(next)+' →') : 'Next →';
+  if (onEnter[route]) onEnter[route]();
+  applyA11y();
+  const v = $('view-'+route); if (v) v.scrollTop = 0;
+}
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+window.addEventListener('hashchange', renderRoute);
+
+els('#topnav .navlink').forEach(n => n.onclick = ()=>go(n.dataset.route));
+els('[data-route]').forEach(n => { if(!n.classList.contains('navlink')) n.addEventListener('click', ()=>go(n.dataset.route)); });
+$('prevStepBtn').onclick = ()=>{ const p=stepNeighbors(App.route).prev; if(p) go(p); };
+$('nextStepBtn').onclick = ()=>{ const nx=stepNeighbors(App.route).next; if(nx) go(nx); };
+
+/* syncAllFromState - refresh every module's UI from App.project (after load/new) */
+function syncAllFromState(){
+  syncExportForm(); syncGenerateForm(); syncPointsForm();
+  renderLayers(); updateStats(); updatePointsPreview();
+  renderHome();
+}
+
+/* ------------------------------------------------------------------ *
+ * 6. STUDIO  - pixel-art trait editor (self-contained)
+ * ------------------------------------------------------------------ */
+(function Studio(){
+  // ---- elements ----
+  const view=$('studioCanvas'), vctx=view.getContext('2d');
+  const hall=$('studioHall');
+  const pv=$('studioPreview'), pvx=pv.getContext('2d');
+  const textEd=$('studioTextEditor');
+
+  // ---- art buffers ----
+  let CW=512, CH=512;
+  const art=document.createElement('canvas'), actx=art.getContext('2d',{willReadFrequently:true});
+  const stroke=document.createElement('canvas'), sctx=stroke.getContext('2d');
+  function sizeBuffers(w,h){ CW=w; CH=h; art.width=w; art.height=h; stroke.width=w; stroke.height=h; }
+  sizeBuffers(512,512);
+
+  // ---- view transform ----
+  let zoom=1, pan={x:0,y:0};
+
+  // ---- tool state ----
+  let tool='marker', color='#ff2e73';
+  let brushSize=14, brushOpacity=1;
+  let mirrorX=false, mirrorY=false;
+  let shape='line', fillTol=24;
+  let stickerEmoji=null;
+  let refImg=null, showRef=true, refOpacity=0.4, transparentBg=true;
+  let floatObj=null;          // {canvas,cx,cy,w,h,rot}
+  let gesture=null;           // active pointer gesture
+  let textState={editing:false,x:0,y:0,bold:false,italic:false};
+  const DRAW_TOOLS=['marker','calligraphy','oil','watercolor','pencil','crayon','pixel','airbrush','eraser'];
+
+  // ---- undo ----
+  let undoStack=[], redoStack=[], undoBytes=0; const UNDO_BUDGET=220*1024*1024;
+  function snapshot(){ return actx.getImageData(0,0,CW,CH); }
+  function pushUndo(){
+    const s=snapshot(); undoStack.push(s); undoBytes+=s.data.length; redoStack=[];
+    while(undoStack.length>1 && undoBytes>UNDO_BUDGET){ undoBytes-=undoStack.shift().data.length; }
+    refreshUndoBtns();
+  }
+  function applySnap(s){ if(s.width!==CW||s.height!==CH) sizeBuffers(s.width,s.height); actx.putImageData(s,0,0); }
+  function undo(){ if(!undoStack.length)return; const cur=snapshot(); redoStack.push(cur); const s=undoStack.pop(); undoBytes-=s.data.length; applySnap(s); afterEdit(); }
+  function redo(){ if(!redoStack.length)return; const cur=snapshot(); undoStack.push(cur); undoBytes+=cur.data.length; const s=redoStack.pop(); applySnap(s); afterEdit(); }
+  function refreshUndoBtns(){ $('undoBtn').disabled=!undoStack.length; $('redoBtn').disabled=!redoStack.length; }
+  function afterEdit(){ syncSizeUI(); fitIfNeeded(); render(); updatePreview(); scheduleScratch(); }
+
+  // ---- palettes / color ----
+  const PALETTE=['#000000','#3a3a3a','#7a7a7a','#c8c8c8','#ffffff','#7a3b1a','#c0392b','#ff2e73',
+    '#ff5c94','#ff8866','#ffaa00','#ffc24b','#ffff66','#a3e635','#2ecc71','#00d18f',
+    '#00c2c7','#25d7ee','#3d6bff','#5b7cfa','#8b5cff','#b060ff','#e14bff','#ff4fd8',
+    '#5a3921','#2f6b2f','#0e4a6b','#1a1a3a','#0b0710','#7c4dff','#f5a623','#c0392b'];
+  function buildPalette(){
+    const box=$('palette'); box.innerHTML='';
+    PALETTE.forEach(c=>{ const d=document.createElement('div'); d.className='swatch-c'; d.style.background=c; d.title=c; d.onclick=()=>setColor(c); box.appendChild(d); });
+    renderCustom();
+  }
+  function renderCustom(){
+    const box=$('customPalette'); box.innerHTML='';
+    if(!App.customPalette.length){ box.innerHTML='<div class="help" style="grid-column:1/-1">Empty</div>'; applyA11y(); return; }
+    App.customPalette.forEach((c,i)=>{ const d=document.createElement('div'); d.className='swatch-c'; d.style.background=c; d.title=c;
+      d.onclick=()=>setColor(c); d.oncontextmenu=e=>{ e.preventDefault(); App.customPalette.splice(i,1); persistPalette(); renderCustom(); };
+      box.appendChild(d); });
+    applyA11y();
+  }
+  function setColor(hex){ color=hex; $('currentColor').style.background=hex; $('colorHex').value=hex; $('colorPicker').value=hex; if(textState.editing) styleEditor(); }
+  $('currentColor').onclick=()=>$('colorPicker').click();
+  $('colorPicker').oninput=e=>setColor(e.target.value);
+  $('colorHex').onchange=e=>{ const v=e.target.value.trim(); if(/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i.test(v)) setColor(v.replace(/^#?/,'#')); else toast('Invalid hex color','err'); };
+  $('addSwatchBtn').onclick=()=>{ if(!App.customPalette.includes(color)){ App.customPalette.push(color); persistPalette(); renderCustom(); toast('Swatch saved','ok'); } };
+
+  // ---- tools ----
+  const TOOL_LABEL={marker:'Marker',calligraphy:'Calligraphy',oil:'Oil brush',watercolor:'Watercolor',pencil:'Pencil',crayon:'Crayon',pixel:'Pixel pen',airbrush:'Airbrush',eraser:'Eraser',fill:'Fill',eyedropper:'Eyedropper',shapes:'Shapes',text:'Text',sticker:'Sticker',magic:'Magic select',move:'Move',pan:'Pan'};
+  function selectTool(t){
+    if(textState.editing) applyText();
+    tool=t;
+    els('#toolGrid .tool-btn').forEach(b=>b.classList.toggle('active', b.dataset.tool===t));
+    showToolOptions(t);
+    $('stTool').textContent=TOOL_LABEL[t]||t;
+    view.style.cursor = t==='pan'?'grab' : t==='eyedropper'?'copy' : t==='text'?'text' : t==='move'?'move' : 'crosshair';
+    if(t!=='sticker') {}
+    render();
+  }
+  els('#toolGrid .tool-btn').forEach(b=> b.onclick=()=>selectTool(b.dataset.tool));
+  function showToolOptions(t){
+    const map={ brush:DRAW_TOOLS, fill:['fill'], shapes:['shapes'], text:['text'], sticker:['sticker'], magic:['magic'] };
+    els('#view-studio [id^="opt-"]').forEach(p=>p.style.display='none');
+    if(DRAW_TOOLS.includes(t)) $('opt-brush').style.display='';
+    else if(t==='fill') $('opt-fill').style.display='';
+    else if(t==='shapes') $('opt-shapes').style.display='';
+    else if(t==='text') $('opt-text').style.display='';
+    else if(t==='sticker') $('opt-sticker').style.display='';
+    else if(t==='magic') $('opt-magic').style.display='';
+    if(floatObj) $('opt-float').style.display='';
+  }
+
+  // ---- brush option inputs ----
+  $('brushSize').oninput=e=>{ brushSize=+e.target.value; $('brushSizeVal').textContent=brushSize+' px'; };
+  $('brushOpacity').oninput=e=>{ brushOpacity=(+e.target.value)/100; $('brushOpacityVal').textContent=e.target.value+'%'; };
+  $('mirrorX').onchange=e=>mirrorX=e.target.checked;
+  $('mirrorY').onchange=e=>mirrorY=e.target.checked;
+  $('fillTol').oninput=e=>{ fillTol=+e.target.value; $('fillTolVal').textContent=fillTol; };
+  els('#shapeGrid .shape-btn').forEach(b=> b.onclick=()=>{ shape=b.dataset.shape; els('#shapeGrid .shape-btn').forEach(x=>x.classList.toggle('active',x===b)); });
+  $('shapeWidth').oninput=e=>$('shapeWidthVal').textContent=e.target.value;
+
+  // ---- emoji ----
+  const EMOJI=['😀','😎','😍','🥳','😭','🤖','👽','💀','🔥','✨','⭐','🌈','❤️','💎','👑','🎩','🕶️','🧢','⚡','🍄','🌸','🐸','🐶','🐱','🦊','🐵','🍕','🚀','🌙','☀️','🎨','💯'];
+  function buildEmoji(){ const box=$('emojiGrid'); box.innerHTML=''; EMOJI.forEach(em=>{ const b=document.createElement('button'); b.className='emoji-btn'; b.textContent=em; b.onclick=()=>{ stickerEmoji=em; els('#emojiGrid .emoji-btn').forEach(x=>x.classList.toggle('active',x===b)); }; box.appendChild(b); }); }
+  $('stickerSize').oninput=e=>$('stickerSizeVal').textContent=e.target.value+' px';
+  $('stickerImport').onclick=()=>$('stickerInput').click();
+  $('stickerInput').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f)return; try{ const img=await imageFromDataUrl(await fileToDataUrl(f)); addFloatFromImage(img); }catch(err){ toast('Could not load image','err'); } };
+
+  // ---- coordinate transform ----
+  function toArt(e){ const r=view.getBoundingClientRect(); return { x:(e.clientX-r.left-pan.x)/zoom, y:(e.clientY-r.top-pan.y)/zoom, sx:e.clientX-r.left, sy:e.clientY-r.top }; }
+
+  // ---- rendering ----
+  function resizeView(){ view.width=hall.clientWidth||800; view.height=hall.clientHeight||600; }
+  function updateZoomLbl(){ $('studioZoomLbl').textContent=Math.round(zoom*100)+'%'; }
+  function drawChecker(ox,oy,w,h){
+    vctx.save(); vctx.beginPath(); vctx.rect(ox,oy,w,h); vctx.clip();
+    vctx.fillStyle='#171021'; vctx.fillRect(ox,oy,w,h); vctx.fillStyle='#241733';
+    const t=16, x1=Math.min(ox+w,view.width), y1=Math.min(oy+h,view.height);
+    const sx=Math.max(0,Math.floor((0-ox)/t)), sy=Math.max(0,Math.floor((0-oy)/t));
+    for(let gy=sy; oy+gy*t<y1; gy++) for(let gx=sx; ox+gx*t<x1; gx++){ if((gx+gy)&1) vctx.fillRect(ox+gx*t,oy+gy*t,t,t); }
+    vctx.restore();
+  }
+  function render(){
+    vctx.setTransform(1,0,0,1,0,0); vctx.clearRect(0,0,view.width,view.height);
+    const ox=pan.x, oy=pan.y, aw=CW*zoom, ah=CH*zoom;
+    if(transparentBg) drawChecker(ox,oy,aw,ah); else { vctx.fillStyle='#ffffff'; vctx.fillRect(ox,oy,aw,ah); }
+    if(showRef&&refImg){ vctx.save(); vctx.globalAlpha=refOpacity; vctx.imageSmoothingEnabled=true; vctx.drawImage(refImg,ox,oy,aw,ah); vctx.restore(); }
+    vctx.imageSmoothingEnabled=zoom<1; vctx.drawImage(art,ox,oy,aw,ah);
+    if(gesture&&(gesture.type==='stroke'||gesture.type==='shape')){ vctx.save(); vctx.globalAlpha=gesture.type==='stroke'?brushOpacity:1; vctx.imageSmoothingEnabled=zoom<1; vctx.drawImage(stroke,ox,oy,aw,ah); vctx.restore(); }
+    // frame
+    vctx.strokeStyle='rgba(255,255,255,.14)'; vctx.lineWidth=1; vctx.strokeRect(ox+.5,oy+.5,aw,ah);
+    // magic selection rect
+    if(gesture&&gesture.type==='magic'){ const a=artToScreen(gesture.x0,gesture.y0), b=artToScreen(gesture.x1,gesture.y1); vctx.strokeStyle='#ff2e73'; vctx.setLineDash([6,4]); vctx.lineWidth=1.5; vctx.strokeRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y)); vctx.setLineDash([]); }
+    if(floatObj) drawFloat();
+  }
+  function artToScreen(x,y){ return { x:pan.x+x*zoom, y:pan.y+y*zoom }; }
+  function drawFloat(){
+    const cx=pan.x+floatObj.cx*zoom, cy=pan.y+floatObj.cy*zoom, w=floatObj.w*zoom, h=floatObj.h*zoom;
+    vctx.save(); vctx.translate(cx,cy); vctx.rotate(floatObj.rot); vctx.imageSmoothingEnabled=true;
+    vctx.drawImage(floatObj.canvas,-w/2,-h/2,w,h);
+    vctx.strokeStyle='#ff2e73'; vctx.lineWidth=1.5; vctx.setLineDash([5,4]); vctx.strokeRect(-w/2,-h/2,w,h); vctx.setLineDash([]);
+    vctx.fillStyle='#fff'; vctx.strokeStyle='#ff2e73'; const hs=5;
+    [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].forEach(c=>{ vctx.fillRect(c[0]-hs,c[1]-hs,hs*2,hs*2); vctx.strokeRect(c[0]-hs,c[1]-hs,hs*2,hs*2); });
+    vctx.beginPath(); vctx.moveTo(0,-h/2); vctx.lineTo(0,-h/2-26); vctx.stroke();
+    vctx.beginPath(); vctx.arc(0,-h/2-26,6,0,7); vctx.fill(); vctx.stroke();
+    vctx.restore();
+  }
+  function updatePreview(){
+    pvx.setTransform(1,0,0,1,0,0); pvx.clearRect(0,0,pv.width,pv.height);
+    pvx.fillStyle='#171021'; pvx.fillRect(0,0,pv.width,pv.height);
+    const s=Math.min(pv.width/CW, pv.height/CH), w=CW*s, h=CH*s, ox=(pv.width-w)/2, oy=(pv.height-h)/2;
+    pvx.imageSmoothingEnabled=true; pvx.drawImage(art,ox,oy,w,h);
+  }
+
+  // ---- zoom / pan ----
+  function fitZoom(){ resizeView(); const m=48; zoom=Math.min((view.width-m)/CW,(view.height-m)/CH); zoom=clamp(zoom,0.02,8); pan.x=(view.width-CW*zoom)/2; pan.y=(view.height-CH*zoom)/2; updateZoomLbl(); render(); }
+  function setZoom(z,sx,sy){ z=clamp(z,0.02,16); if(sx==null){sx=view.width/2;sy=view.height/2;} const ax=(sx-pan.x)/zoom, ay=(sy-pan.y)/zoom; zoom=z; pan.x=sx-ax*zoom; pan.y=sy-ay*zoom; updateZoomLbl(); render(); }
+  $('zoomInBtn').onclick=()=>setZoom(zoom*1.25);
+  $('zoomOutBtn').onclick=()=>setZoom(zoom/1.25);
+  $('zoomFitBtn').onclick=fitZoom;
+  hall.addEventListener('wheel',e=>{ e.preventDefault(); const r=view.getBoundingClientRect(); setZoom(zoom*(e.deltaY>0?0.9:1.1), e.clientX-r.left, e.clientY-r.top); }, {passive:false});
+
+  // ---- brush engine ----
+  function dab(ctx,x,y){
+    const s=brushSize, r=Math.max(0.5,s/2);
+    ctx.save();
+    if(tool==='pixel'){ ctx.fillStyle=color; ctx.fillRect(Math.round(x-r),Math.round(y-r),Math.max(1,Math.round(s)),Math.max(1,Math.round(s))); }
+    else if(tool==='calligraphy'){ ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(-Math.PI/4); ctx.beginPath(); ctx.ellipse(0,0,r,Math.max(0.6,r*0.34),0,0,7); ctx.fill(); }
+    else if(tool==='oil'){ ctx.fillStyle=color; for(let i=0;i<4;i++){ const a=Math.random()*6.283, d=Math.random()*r*0.4; ctx.beginPath(); ctx.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,r*(0.62+Math.random()*0.45),0,7); ctx.fill(); } }
+    else if(tool==='watercolor'){ ctx.fillStyle=color; ctx.globalAlpha=0.13; ctx.shadowColor=color; ctx.shadowBlur=r*0.9; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(x+(Math.random()-0.5)*r*0.35,y+(Math.random()-0.5)*r*0.35,r*(0.8+Math.random()*0.3),0,7); ctx.fill(); } }
+    else if(tool==='crayon'){ ctx.fillStyle=color; const n=Math.max(6,s*1.1); for(let i=0;i<n;i++){ const a=Math.random()*6.283, d=Math.random()*r; ctx.globalAlpha=0.2+Math.random()*0.55; ctx.fillRect(x+Math.cos(a)*d,y+Math.sin(a)*d,1.4,1.4); } }
+    else if(tool==='pencil'){ ctx.fillStyle=color; ctx.globalAlpha=0.85; ctx.beginPath(); ctx.arc(x,y,Math.max(0.5,r*0.5),0,7); ctx.fill(); }
+    else if(tool==='airbrush'){ ctx.fillStyle=color; const n=Math.max(8,s*0.8); for(let i=0;i<n;i++){ const a=Math.random()*6.283, d=Math.random()*r; ctx.globalAlpha=0.1; ctx.beginPath(); ctx.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,1.1,0,7); ctx.fill(); } }
+    else { ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); } // marker
+    ctx.restore();
+  }
+  function stampAt(x,y){ dab(sctx,x,y); if(mirrorX)dab(sctx,CW-x,y); if(mirrorY)dab(sctx,x,CH-y); if(mirrorX&&mirrorY)dab(sctx,CW-x,CH-y); }
+  function stampLine(x0,y0,x1,y1){ const dist=Math.hypot(x1-x0,y1-y0), step=Math.max(1,brushSize*0.18), n=Math.max(1,Math.ceil(dist/step)); for(let i=0;i<=n;i++){ const t=i/n; stampAt(x0+(x1-x0)*t,y0+(y1-y0)*t); } }
+  function eraseDab(x,y){ actx.save(); actx.globalCompositeOperation='destination-out'; actx.globalAlpha=brushOpacity; const r=Math.max(0.5,brushSize/2);
+    const one=(px,py)=>{ actx.beginPath(); actx.arc(px,py,r,0,7); actx.fill(); };
+    one(x,y); if(mirrorX)one(CW-x,y); if(mirrorY)one(x,CH-y); if(mirrorX&&mirrorY)one(CW-x,CH-y); actx.restore(); }
+  function eraseLine(x0,y0,x1,y1){ const dist=Math.hypot(x1-x0,y1-y0), step=Math.max(1,brushSize*0.18), n=Math.max(1,Math.ceil(dist/step)); for(let i=0;i<=n;i++){ const t=i/n; eraseDab(x0+(x1-x0)*t,y0+(y1-y0)*t); } }
+  function commitStroke(){ actx.save(); actx.globalAlpha=brushOpacity; actx.drawImage(stroke,0,0); actx.restore(); sctx.clearRect(0,0,CW,CH); }
+
+  // ---- fill ----
+  function floodFill(px,py){
+    px=Math.floor(px); py=Math.floor(py); if(px<0||py<0||px>=CW||py>=CH) return;
+    pushUndo();
+    const img=actx.getImageData(0,0,CW,CH), d=img.data, N=CW*CH;
+    const si=(py*CW+px)*4, tr=d[si],tg=d[si+1],tb=d[si+2],ta=d[si+3];
+    const fc=hexToRgb(color), tol=fillTol;
+    const seen=new Uint8Array(N), st=[py*CW+px];
+    const ok=i=>{ const p=i*4; return Math.max(Math.abs(d[p]-tr),Math.abs(d[p+1]-tg),Math.abs(d[p+2]-tb),Math.abs(d[p+3]-ta))<=tol; };
+    while(st.length){ const i=st.pop(); if(seen[i])continue; if(!ok(i))continue; seen[i]=1; const p=i*4; d[p]=fc.r; d[p+1]=fc.g; d[p+2]=fc.b; d[p+3]=255; const x=i%CW, y=(i/CW)|0; if(x>0)st.push(i-1); if(x<CW-1)st.push(i+1); if(y>0)st.push(i-CW); if(y<CH-1)st.push(i+CW); }
+    actx.putImageData(img,0,0); afterEdit();
+  }
+
+  // ---- shapes ----
+  function poly(ctx,cx,cy,rx,ry,n,rot){ ctx.beginPath(); for(let i=0;i<n;i++){ const a=rot+i/n*6.283; const px=cx+Math.cos(a)*rx, py=cy+Math.sin(a)*ry; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.closePath(); }
+  function starPath(ctx,cx,cy,rx,ry,pts){ ctx.beginPath(); for(let i=0;i<pts*2;i++){ const a=-Math.PI/2+i/(pts*2)*6.283; const rr=(i&1)?0.45:1; const px=cx+Math.cos(a)*rx*rr, py=cy+Math.sin(a)*ry*rr; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.closePath(); }
+  function normPath(ctx,pts,l,t,w,h){ ctx.beginPath(); pts.forEach((p,i)=>{ const px=l+p[0]*w, py=t+p[1]*h; i?ctx.lineTo(px,py):ctx.moveTo(px,py); }); ctx.closePath(); }
+  function buildShape(ctx,sh,x0,y0,x1,y1){
+    const l=Math.min(x0,x1),t=Math.min(y0,y1),w=Math.abs(x1-x0),h=Math.abs(y1-y0),cx=l+w/2,cy=t+h/2;
+    if(sh==='rect'){ ctx.beginPath(); ctx.rect(l,t,w,h); }
+    else if(sh==='rrect'){ const r=Math.min(w,h)*0.2; ctx.beginPath(); ctx.moveTo(l+r,t); ctx.arcTo(l+w,t,l+w,t+h,r); ctx.arcTo(l+w,t+h,l,t+h,r); ctx.arcTo(l,t+h,l,t,r); ctx.arcTo(l,t,l+w,t,r); ctx.closePath(); }
+    else if(sh==='ellipse'){ ctx.beginPath(); ctx.ellipse(cx,cy,w/2,h/2,0,0,6.2832); }
+    else if(sh==='triangle'){ normPath(ctx,[[0.5,0],[1,1],[0,1]],l,t,w,h); }
+    else if(sh==='diamond'){ normPath(ctx,[[0.5,0],[1,0.5],[0.5,1],[0,0.5]],l,t,w,h); }
+    else if(sh==='pentagon'){ poly(ctx,cx,cy,w/2,h/2,5,-Math.PI/2); }
+    else if(sh==='hexagon'){ poly(ctx,cx,cy,w/2,h/2,6,-Math.PI/2); }
+    else if(sh==='star'){ starPath(ctx,cx,cy,w/2,h/2,5); }
+    else if(sh==='heart'){ const th=h*0.3; ctx.beginPath(); ctx.moveTo(cx,t+th); ctx.bezierCurveTo(cx,t,l,t,l,t+h*0.35); ctx.bezierCurveTo(l,t+h*0.6,cx,t+h*0.82,cx,t+h); ctx.bezierCurveTo(cx,t+h*0.82,l+w,t+h*0.6,l+w,t+h*0.35); ctx.bezierCurveTo(l+w,t,cx,t,cx,t+th); ctx.closePath(); }
+    else if(sh==='arrow'){ const sh2=h*0.34; normPath(ctx,[[0,0.5-sh2/h/1],[0.58,0.5-sh2/h/1],[0.58,0],[1,0.5],[0.58,1],[0.58,0.5+sh2/h/1],[0,0.5+sh2/h/1]],l,t,w,h); }
+    else if(sh==='lightning'){ normPath(ctx,[[0.55,0],[0.2,0.52],[0.45,0.52],[0.3,1],[0.8,0.4],[0.55,0.4],[0.7,0]],l,t,w,h); }
+  }
+  function drawShapePreview(x0,y0,x1,y1){
+    sctx.clearRect(0,0,CW,CH); sctx.save();
+    if(shape==='line'){ sctx.strokeStyle=$('shapeStroke').checked?$('shapeStrokeColor').value:color; sctx.lineWidth=+$('shapeWidth').value; sctx.lineCap='round'; sctx.beginPath(); sctx.moveTo(x0,y0); sctx.lineTo(x1,y1); sctx.stroke(); sctx.restore(); return; }
+    buildShape(sctx,shape,x0,y0,x1,y1);
+    if($('shapeFill').checked){ sctx.fillStyle=$('shapeFillColor').value; sctx.fill(); }
+    if($('shapeStroke').checked){ sctx.lineWidth=+$('shapeWidth').value; sctx.strokeStyle=$('shapeStrokeColor').value; sctx.lineJoin='round'; sctx.stroke(); }
+    sctx.restore();
+  }
+
+  // ---- text ----
+  function styleEditor(){ textEd.style.font=(textState.bold?'bold ':'')+(textState.italic?'italic ':'')+(+$('textSize').value*zoom)+'px '+$('textFont').value; textEd.style.color=color; }
+  function placeText(ax,ay){ if(textState.editing) applyText(); textState.editing=true; textState.x=ax; textState.y=ay;
+    const s=artToScreen(ax,ay); textEd.style.left=s.x+'px'; textEd.style.top=s.y+'px'; textEd.style.display='block'; textEd.value=''; styleEditor(); $('textApply').style.display=''; setTimeout(()=>textEd.focus(),20); }
+  function applyText(){ const val=textEd.value; textEd.style.display='none'; $('textApply').style.display='none'; const wasEditing=textState.editing; textState.editing=false; if(!wasEditing||!val.trim()) return;
+    pushUndo(); const size=+$('textSize').value; actx.fillStyle=color; actx.textBaseline='top'; actx.font=(textState.bold?'bold ':'')+(textState.italic?'italic ':'')+size+'px '+$('textFont').value;
+    val.split('\n').forEach((ln,i)=> actx.fillText(ln, textState.x, textState.y+i*size*1.15)); afterEdit(); }
+  function cancelText(){ textEd.style.display='none'; $('textApply').style.display='none'; textState.editing=false; }
+  $('textApply').onclick=applyText;
+  $('textFont').onchange=()=>{ if(textState.editing) styleEditor(); };
+  $('textSize').oninput=e=>{ $('textSizeVal').textContent=e.target.value+' px'; if(textState.editing) styleEditor(); };
+  $('textBold').onclick=()=>{ textState.bold=!textState.bold; $('textBold').classList.toggle('active',textState.bold); if(textState.editing) styleEditor(); };
+  $('textItalic').onclick=()=>{ textState.italic=!textState.italic; $('textItalic').classList.toggle('active',textState.italic); if(textState.editing) styleEditor(); };
+  textEd.addEventListener('input',()=>{ textEd.style.width='auto'; textEd.style.height='auto'; textEd.style.width=(textEd.scrollWidth+4)+'px'; textEd.style.height=(textEd.scrollHeight+2)+'px'; });
+  textEd.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); cancelText(); } else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); applyText(); } e.stopPropagation(); });
+
+  // ---- emoji stamp ----
+  function stampEmoji(x,y){ pushUndo(); const s=+$('stickerSize').value; actx.save(); actx.textAlign='center'; actx.textBaseline='middle'; actx.font=s+'px serif'; actx.fillText(stickerEmoji,x,y); actx.restore(); afterEdit(); }
+
+  // ---- floating object ----
+  function addFloatFromImage(img){
+    const maxD=Math.min(CW,CH)*0.8; let w=img.width,h=img.height; const sc=Math.min(1,maxD/Math.max(w,h)); w=Math.round(w*sc); h=Math.round(h*sc);
+    const c=document.createElement('canvas'); c.width=img.width; c.height=img.height; c.getContext('2d').drawImage(img,0,0);
+    floatObj={canvas:c,cx:CW/2,cy:CH/2,w,h,rot:0}; selectTool('move'); $('opt-float').style.display=''; render(); toast('Sticker placed. Drag to position, then Stamp down.','ok');
+  }
+  function floatLocal(ax,ay){ const dx=ax-floatObj.cx, dy=ay-floatObj.cy, c=Math.cos(-floatObj.rot), s=Math.sin(-floatObj.rot); return { x:dx*c-dy*s, y:dx*s+dy*c }; }
+  function floatHit(ax,ay){ if(!floatObj) return null; const l=floatLocal(ax,ay), hw=floatObj.w/2, hh=floatObj.h/2, hr=12/zoom;
+    if(Math.hypot(l.x, l.y+hh+26/zoom)<hr) return 'rotate';
+    const corners=[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]];
+    for(const c of corners){ if(Math.hypot(l.x-c[0],l.y-c[1])<hr) return 'scale'; }
+    if(l.x>=-hw&&l.x<=hw&&l.y>=-hh&&l.y<=hh) return 'move';
+    return null;
+  }
+  function commitFloat(){ if(!floatObj)return; pushUndo(); actx.save(); actx.translate(floatObj.cx,floatObj.cy); actx.rotate(floatObj.rot); actx.imageSmoothingEnabled=true; actx.drawImage(floatObj.canvas,-floatObj.w/2,-floatObj.h/2,floatObj.w,floatObj.h); actx.restore(); floatObj=null; $('opt-float').style.display='none'; afterEdit(); }
+  $('floatCommit').onclick=commitFloat;
+  $('floatDelete').onclick=()=>{ floatObj=null; $('opt-float').style.display='none'; render(); };
+  $('floatCancel').onclick=()=>{ floatObj=null; $('opt-float').style.display='none'; render(); };
+
+  // ---- magic select ----
+  function removeBg(cv,tol){ const cx=cv.getContext('2d'), im=cx.getImageData(0,0,cv.width,cv.height), d=im.data, W=cv.width,H=cv.height,N=W*H;
+    const corners=[0,W-1,(H-1)*W,(H-1)*W+W-1]; const seen=new Uint8Array(N), st=[];
+    for(const c of corners){ st.push(c); }
+    const ref=corners.map(i=>[d[i*4],d[i*4+1],d[i*4+2]]);
+    const near=i=>{ const p=i*4; for(const r of ref){ if(Math.max(Math.abs(d[p]-r[0]),Math.abs(d[p+1]-r[1]),Math.abs(d[p+2]-r[2]))<=tol) return true; } return false; };
+    while(st.length){ const i=st.pop(); if(seen[i])continue; if(d[i*4+3]===0){seen[i]=1;continue;} if(!near(i))continue; seen[i]=1; d[i*4+3]=0; const x=i%W,y=(i/W)|0; if(x>0)st.push(i-1); if(x<W-1)st.push(i+1); if(y>0)st.push(i-W); if(y<H-1)st.push(i+W); }
+    cx.putImageData(im,0,0);
+  }
+  function doMagic(x0,y0,x1,y1){
+    let l=Math.floor(Math.min(x0,x1)), t=Math.floor(Math.min(y0,y1)), w=Math.round(Math.abs(x1-x0)), h=Math.round(Math.abs(y1-y0));
+    l=clamp(l,0,CW-1); t=clamp(t,0,CH-1); w=clamp(w,1,CW-l); h=clamp(h,1,CH-t);
+    if(w<3||h<3) return;
+    pushUndo();
+    const cut=document.createElement('canvas'); cut.width=w; cut.height=h; cut.getContext('2d').drawImage(art,l,t,w,h,0,0,w,h);
+    if($('magicRemoveBg').checked) removeBg(cut, +$('magicTol').value);
+    actx.clearRect(l,t,w,h);
+    floatObj={canvas:cut,cx:l+w/2,cy:t+h/2,w,h,rot:0}; selectTool('move'); $('opt-float').style.display=''; afterEdit();
+    toast('Lifted the selection. Drag to move, then Stamp down.','ok');
+  }
+  $('magicTol').oninput=e=>$('magicTolVal').textContent=e.target.value;
+
+  // ---- pointer handling ----
+  let spaceDown=false;
+  function onDown(e){
+    if(e.button===2) return; // right handled by contextmenu
+    view.setPointerCapture&&view.setPointerCapture(e.pointerId);
+    const a=toArt(e);
+    if(tool==='pan'||spaceDown||e.button===1){ gesture={type:'pan',sx:e.clientX,sy:e.clientY,px:pan.x,py:pan.y}; view.style.cursor='grabbing'; return; }
+    if(tool==='move'||floatObj){ const hit=floatHit(a.x,a.y); if(hit){ gesture={type:'float',mode:hit,a}; return; } if(tool==='move') return; }
+    if(DRAW_TOOLS.includes(tool)){
+      pushUndo();
+      if(tool==='eraser'){ gesture={type:'erase',x:a.x,y:a.y}; eraseDab(a.x,a.y); }
+      else { sctx.clearRect(0,0,CW,CH); gesture={type:'stroke',x:a.x,y:a.y}; stampAt(a.x,a.y); if(tool==='airbrush'){ gesture.timer=setInterval(()=>{ stampAt(gesture.x,gesture.y); render(); },45); } }
+      render(); return;
+    }
+    if(tool==='fill'){ floodFill(a.x,a.y); return; }
+    if(tool==='eyedropper'){ pick(a.x,a.y); return; }
+    if(tool==='shapes'){ gesture={type:'shape',x0:a.x,y0:a.y,x1:a.x,y1:a.y}; pushUndo(); return; }
+    if(tool==='text'){ placeText(a.x,a.y); return; }
+    if(tool==='sticker'){ if(stickerEmoji) stampEmoji(a.x,a.y); else toast('Pick an emoji or import an image sticker first'); return; }
+    if(tool==='magic'){ gesture={type:'magic',x0:a.x,y0:a.y,x1:a.x,y1:a.y}; return; }
+  }
+  function onMove(e){
+    const a=toArt(e); $('stPos').textContent='X:'+Math.floor(a.x)+' Y:'+Math.floor(a.y);
+    if(a.x>=0&&a.y>=0&&a.x<CW&&a.y<CH){ const p=actx.getImageData(a.x|0,a.y|0,1,1).data; $('stPix').textContent=p[3]? rgbToHex(p[0],p[1],p[2]) : 'transparent'; }
+    if(!gesture) return;
+    if(gesture.type==='pan'){ pan.x=gesture.px+(e.clientX-gesture.sx); pan.y=gesture.py+(e.clientY-gesture.sy); render(); return; }
+    if(gesture.type==='stroke'){ stampLine(gesture.x,gesture.y,a.x,a.y); gesture.x=a.x; gesture.y=a.y; render(); return; }
+    if(gesture.type==='erase'){ eraseLine(gesture.x,gesture.y,a.x,a.y); gesture.x=a.x; gesture.y=a.y; render(); return; }
+    if(gesture.type==='shape'){ let x1=a.x,y1=a.y; if(e.shiftKey){ const dx=x1-gesture.x0,dy=y1-gesture.y0; if(shape==='line'){ const ang=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4); const len=Math.hypot(dx,dy); x1=gesture.x0+Math.cos(ang)*len; y1=gesture.y0+Math.sin(ang)*len; } else { const m=Math.max(Math.abs(dx),Math.abs(dy)); x1=gesture.x0+Math.sign(dx||1)*m; y1=gesture.y0+Math.sign(dy||1)*m; } } gesture.x1=x1; gesture.y1=y1; drawShapePreview(gesture.x0,gesture.y0,x1,y1); render(); return; }
+    if(gesture.type==='magic'){ gesture.x1=a.x; gesture.y1=a.y; render(); return; }
+    if(gesture.type==='float'){ moveFloat(gesture.mode, a, e.shiftKey); render(); return; }
+  }
+  function onUp(e){
+    if(!gesture) return;
+    if(gesture.type==='stroke'){ if(gesture.timer) clearInterval(gesture.timer); commitStroke(); afterEdit(); }
+    else if(gesture.type==='erase'){ afterEdit(); }
+    else if(gesture.type==='shape'){ actx.save(); actx.drawImage(stroke,0,0); actx.restore(); sctx.clearRect(0,0,CW,CH); afterEdit(); }
+    else if(gesture.type==='magic'){ doMagic(gesture.x0,gesture.y0,gesture.x1,gesture.y1); }
+    else if(gesture.type==='pan'){ view.style.cursor= tool==='pan'?'grab':view.style.cursor; }
+    gesture=null;
+  }
+  function moveFloat(mode, a, shift){
+    if(mode==='move'){ if(gesture.last){ floatObj.cx+=a.x-gesture.last.x; floatObj.cy+=a.y-gesture.last.y; } gesture.last=a; }
+    else if(mode==='scale'){ const l=floatLocal(a.x,a.y); let w=Math.max(8,Math.abs(l.x)*2), h=Math.max(8,Math.abs(l.y)*2); if(shift){ const r=Math.max(w/floatObj.w,h/floatObj.h); w=floatObj.w*r; h=floatObj.h*r; } floatObj.w=w; floatObj.h=h; }
+    else if(mode==='rotate'){ floatObj.rot=Math.atan2(a.y-floatObj.cy,a.x-floatObj.cx)+Math.PI/2; }
+  }
+  function pick(x,y){ if(x<0||y<0||x>=CW||y>=CH)return; const p=actx.getImageData(x|0,y|0,1,1).data; if(p[3]>0) setColor(rgbToHex(p[0],p[1],p[2])); }
+  view.addEventListener('pointerdown',onDown);
+  view.addEventListener('pointermove',onMove);
+  window.addEventListener('pointerup',onUp);
+  view.addEventListener('contextmenu',e=>{ e.preventDefault(); const a=toArt(e); pick(a.x,a.y); });
+
+  // ---- transforms / canvas ops ----
+  function syncSizeUI(){ $('canvasW').value=CW; $('canvasH').value=CH; $('stSize').textContent=CW+' x '+CH; }
+  $('canvasPreset').onchange=e=>{ if(e.target.value){ $('canvasW').value=e.target.value; $('canvasH').value=e.target.value; e.target.value=''; } };
+  $('canvasApply').onclick=()=>{ const w=clamp(parseInt($('canvasW').value)||CW,1,4096), h=clamp(parseInt($('canvasH').value)||CH,1,4096);
+    if(w===CW&&h===CH){ syncSizeUI(); return; }
+    const old=document.createElement('canvas'); old.width=CW; old.height=CH; old.getContext('2d').drawImage(art,0,0);
+    sizeBuffers(w,h); actx.drawImage(old,0,0); undoStack=[]; redoStack=[]; undoBytes=0; refreshUndoBtns(); syncSizeUI(); fitZoom(); updatePreview(); scheduleScratch(); };
+  $('rotCwBtn').onclick=()=>{ const old=document.createElement('canvas'); old.width=CW; old.height=CH; old.getContext('2d').drawImage(art,0,0);
+    sizeBuffers(CH,CW); actx.save(); actx.translate(CW,0); actx.rotate(Math.PI/2); actx.drawImage(old,0,0); actx.restore(); undoStack=[]; redoStack=[]; undoBytes=0; refreshUndoBtns(); syncSizeUI(); fitZoom(); updatePreview(); scheduleScratch(); };
+  function flip(h){ pushUndo(); const old=document.createElement('canvas'); old.width=CW; old.height=CH; old.getContext('2d').drawImage(art,0,0); actx.clearRect(0,0,CW,CH); actx.save(); if(h){ actx.translate(CW,0); actx.scale(-1,1); } else { actx.translate(0,CH); actx.scale(1,-1); } actx.drawImage(old,0,0); actx.restore(); afterEdit(); }
+  $('flipHBtn').onclick=()=>flip(true);
+  $('flipVBtn').onclick=()=>flip(false);
+  $('clearCanvasBtn').onclick=()=>{ pushUndo(); actx.clearRect(0,0,CW,CH); afterEdit(); toast('Canvas cleared, press Ctrl+Z to undo'); };
+  $('transparentBg').onchange=e=>{ transparentBg=e.target.checked; render(); };
+  $('undoBtn').onclick=undo; $('redoBtn').onclick=redo;
+  function fitIfNeeded(){ /* keep current view */ }
+
+  // ---- effects ----
+  function fxFilter(){ return `brightness(${$('fxBright').value}%) contrast(${$('fxContrast').value}%) saturate(${$('fxSat').value}%) hue-rotate(${$('fxHue').value}deg) blur(${$('fxBlur').value}px)`; }
+  ['fxBright','fxContrast','fxSat','fxHue','fxBlur'].forEach(id=>{ $(id).oninput=()=>{ $('fxBrightVal').textContent=$('fxBright').value+'%'; $('fxContrastVal').textContent=$('fxContrast').value+'%'; $('fxSatVal').textContent=$('fxSat').value+'%'; $('fxHueVal').textContent=$('fxHue').value+'°'; $('fxBlurVal').textContent=$('fxBlur').value+' px'; }; });
+  function applyFilter(f){ pushUndo(); const tmp=document.createElement('canvas'); tmp.width=CW; tmp.height=CH; const tc=tmp.getContext('2d'); tc.filter=f; tc.drawImage(art,0,0); actx.clearRect(0,0,CW,CH); actx.drawImage(tmp,0,0); afterEdit(); }
+  $('fxApply').onclick=()=>applyFilter(fxFilter());
+  $('fxReset').onclick=()=>{ $('fxBright').value=100;$('fxContrast').value=100;$('fxSat').value=100;$('fxHue').value=0;$('fxBlur').value=0; $('fxBright').oninput(); };
+  els('#view-studio [data-fx]').forEach(b=> b.onclick=()=>applyFilter(b.dataset.fx==='grayscale'?'grayscale(1)':b.dataset.fx==='sepia'?'sepia(1)':'invert(1)'));
+
+  // ---- import / reference ----
+  $('loadImgBtn').onclick=()=>$('imgInput').click();
+  $('imgInput').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f)return; try{ const img=await imageFromDataUrl(await fileToDataUrl(f));
+    const w=clamp(img.width,1,4096), h=clamp(img.height,1,4096); sizeBuffers(w,h); actx.drawImage(img,0,0,w,h); undoStack=[]; redoStack=[]; undoBytes=0; refreshUndoBtns(); syncSizeUI(); fitZoom(); updatePreview(); scheduleScratch(); toast('Image opened','ok'); }catch(err){ toast('Could not open image','err'); } };
+  $('loadRefBtn').onclick=()=>$('refInput').click();
+  $('refInput').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f)return; try{ refImg=await imageFromDataUrl(await fileToDataUrl(f)); showRef=true; $('showRef').checked=true; render(); toast('Reference loaded','ok'); }catch(err){ toast('Could not load reference','err'); } };
+  $('clearRefBtn').onclick=()=>{ refImg=null; render(); };
+  $('showRef').onchange=e=>{ showRef=e.target.checked; render(); };
+  $('refOpacity').oninput=e=>{ refOpacity=e.target.value/100; render(); };
+
+  // ---- output ----
+  function toDataUrl(){ if(floatObj) commitFloat(); if(textState.editing) applyText(); return art.toDataURL('image/png'); }
+  function hasContent(){ const d=actx.getImageData(0,0,CW,CH).data; for(let i=3;i<d.length;i+=4){ if(d[i]>0) return true; } return floatObj!=null; }
+  $('addTraitBtn').onclick=()=>{ if(!hasContent()){ toast('Canvas is empty, make some art first','err'); return; } openAddTrait(toDataUrl()); };
+  $('exportTraitBtn').onclick=()=>{ if(floatObj)commitFloat(); art.toBlob(b=>download(b,'artwork_'+CW+'x'+CH+'.png')); };
+
+  // ---- scratch ----
+  let scratchTimer=null;
+  function saveScratch(){ if(CW*CH>1024*1024) return; try{ localStorage.setItem(LS_SCRATCH, art.toDataURL('image/png')); }catch(e){} }
+  function scheduleScratch(){ clearTimeout(scratchTimer); scratchTimer=setTimeout(saveScratch,1200); }
+  async function restoreScratch(){ try{ const s=localStorage.getItem(LS_SCRATCH); if(!s)return; const img=await imageFromDataUrl(s); sizeBuffers(img.width,img.height); actx.drawImage(img,0,0); syncSizeUI(); }catch(e){} }
+
+  // ---- keyboard ----
+  document.addEventListener('keydown',e=>{
+    if(App.route!=='studio') return;
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const k=e.key.toLowerCase();
+    if(k===' '){ spaceDown=true; view.style.cursor='grab'; e.preventDefault(); return; }
+    if((e.ctrlKey||e.metaKey)&&k==='z'){ e.preventDefault(); undo(); return; }
+    if((e.ctrlKey||e.metaKey)&&k==='y'){ e.preventDefault(); redo(); return; }
+    if(e.key==='Delete'||e.key==='Backspace'){ if(floatObj){ e.preventDefault(); floatObj=null; $('opt-float').style.display='none'; render(); } return; }
+    if(e.key==='Escape'){ if(floatObj){ floatObj=null; $('opt-float').style.display='none'; render(); } cancelText(); return; }
+    if(e.key==='Enter'&&floatObj){ commitFloat(); return; }
+    const map={e:'eraser',g:'fill',i:'eyedropper',t:'text',u:'shapes',p:'pixel',n:'pencil',v:'move',m:'magic',b:'marker'};
+    if(map[k]){ selectTool(map[k]); }
+    else if(k==='['){ brushSize=clamp(brushSize-Math.max(1,brushSize*0.1),1,400)|0; $('brushSize').value=brushSize; $('brushSizeVal').textContent=brushSize+' px'; }
+    else if(k===']'){ brushSize=clamp(brushSize+Math.max(1,brushSize*0.1),1,400)|0; $('brushSize').value=brushSize; $('brushSizeVal').textContent=brushSize+' px'; }
+  });
+  document.addEventListener('keyup',e=>{ if(e.key===' '){ spaceDown=false; if(App.route==='studio') view.style.cursor= tool==='pan'?'grab':(tool==='eyedropper'?'copy':tool==='text'?'text':tool==='move'?'move':'crosshair'); } });
+  window.addEventListener('resize',()=>{ if(App.route==='studio'){ resizeView(); render(); } });
+
+  // ---- init / reset ----
+  let inited=false;
+  onEnter.studio=async ()=>{
+    if(!inited){ inited=true; buildPalette(); buildEmoji(); setColor('#ff2e73'); await restoreScratch(); selectTool('marker'); resizeView(); fitZoom(); updatePreview(); refreshUndoBtns(); }
+    else { renderCustom(); resizeView(); render(); updatePreview(); }
+  };
+  App.resetStudio=()=>{
+    if(gesture&&gesture.timer) clearInterval(gesture.timer); gesture=null; floatObj=null; cancelText();
+    sizeBuffers(512,512); actx.clearRect(0,0,512,512); refImg=null; undoStack=[]; redoStack=[]; undoBytes=0;
+    try{ localStorage.removeItem(LS_SCRATCH); }catch(e){}
+    if(inited){ syncSizeUI(); refreshUndoBtns(); fitZoom(); updatePreview(); }
+  };
+})();
+
+/* Shared list-picker overlay (built on demand) */
+function chooseFromList(title, items){
+  return new Promise(resolve=>{
+    const ov = document.createElement('div');
+    ov.className='overlay show';
+    ov.innerHTML = `<div class="modal wide"><h3>${escapeHtml(title)}</h3>
+      <div class="seg" style="max-height:340px">${items.map((it,i)=>`
+        <div class="seg-opt" data-i="${i}">
+          ${it.dataUrl?`<img src="${it.dataUrl}" class="trait-thumb" style="width:34px;height:34px">`:''}
+          <span class="nm">${escapeHtml(it.label)}</span>
+          <span class="ct">${escapeHtml(it.sub||'')}</span>
+        </div>`).join('')}</div>
+      <div class="modal-actions"><button class="btn btn-ghost" data-x>Cancel</button></div></div>`;
+    document.body.appendChild(ov);
+    const done=(v)=>{ ov.remove(); resolve(v); };
+    els('.seg-opt',ov).forEach(o=>o.onclick=()=>done(+o.dataset.i));
+    el('[data-x]',ov).onclick=()=>done(null);
+    ov.onclick=e=>{ if(e.target===ov) done(null); };
+    applyA11y();
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * 7. RECOLOR  - color-swap variant maker (self-contained)
+ * ------------------------------------------------------------------ */
+(function Recolor(){
+  const canvas=$('recolorCanvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+  const hall=$('recolorHall');
+  let loaded=false, zoom=1, rules=[], history=[], pickedHex='#000000', sourceName='';
+  let committed=null; // the baked ImageData; rules preview on top of this non-destructively
+
+  function showEmpty(show){ $('recolorEmpty').classList.toggle('hidden',!show); canvas.style.display=show?'none':'block'; }
+
+  function loadFromImage(img, name){
+    canvas.width=img.width; canvas.height=img.height;
+    ctx.imageSmoothingEnabled=false; ctx.clearRect(0,0,img.width,img.height); ctx.drawImage(img,0,0);
+    loaded=true; history=[]; rules=[]; sourceName=name||'variant';
+    committed=ctx.getImageData(0,0,img.width,img.height);
+    $('recolorInfo').textContent=`${img.width} × ${img.height} px${name?' - '+name:''}`;
+    showEmpty(false); renderRules(); refreshCanvas(); fitZoom(); updateButtons(); renderHistory();
+  }
+
+  $('recolorLoadBtn').onclick=()=>$('recolorInput').click();
+  $('recolorInput').onchange=async e=>{ const f=e.target.files[0]; if(!f)return; try{ const img=await imageFromDataUrl(await fileToDataUrl(f)); loadFromImage(img,f.name.replace(/\.[^.]+$/,'')); toast('Image loaded','ok'); }catch(err){ toast('Could not load image','err'); } e.target.value=''; };
+  hall.addEventListener('dragover',e=>e.preventDefault());
+  hall.addEventListener('drop',async e=>{ e.preventDefault(); const f=e.dataTransfer.files[0]; if(!f)return; try{ const img=await imageFromDataUrl(await fileToDataUrl(f)); loadFromImage(img,f.name.replace(/\.[^.]+$/,'')); }catch(err){ toast('Could not load image','err'); } });
+
+  $('recolorFromTrait').onclick=async ()=>{
+    const items=[];
+    App.project.layers.forEach(l=>l.traits.forEach(t=>items.push({label:t.name,sub:l.traitType||l.name,dataUrl:t.dataUrl,trait:t})));
+    if(!items.length){ toast('No traits yet - draw one in the Studio or import a folder','err'); return; }
+    const i=await chooseFromList('Pick a trait to recolor', items);
+    if(i==null)return;
+    try{ const img=await imageFromDataUrl(items[i].dataUrl); loadFromImage(img, items[i].label); }catch(err){ toast('Could not load trait','err'); }
+  };
+
+  /* zoom */
+  function setZoom(z){ zoom=clamp(z,0.1,20); canvas.style.transform=`scale(${zoom})`; canvas.style.transformOrigin='center center'; $('recolorZoomLbl').textContent=Math.round(zoom*100)+'%'; }
+  function fitZoom(){ const z=Math.min((hall.clientWidth-40)/canvas.width,(hall.clientHeight-40)/canvas.height,1); setZoom(z||1); }
+  $('recolorZoomIn').onclick=()=>setZoom(zoom*1.3);
+  $('recolorZoomOut').onclick=()=>setZoom(zoom/1.3);
+  $('recolorZoomFit').onclick=fitZoom;
+
+  /* eyedropper */
+  function canvasPos(e){ const r=canvas.getBoundingClientRect(); return { x:Math.floor((e.clientX-r.left)/(r.width/canvas.width)), y:Math.floor((e.clientY-r.top)/(r.height/canvas.height)) }; }
+  const pf=(()=>{ const d=document.createElement('div'); d.className='pixfloat'; d.innerHTML='<span class="pip"></span><span class="t"></span>'; document.body.appendChild(d); return d; })();
+  canvas.addEventListener('mousemove',e=>{ if(!loaded)return; const {x,y}=canvasPos(e); if(x<0||y<0||x>=canvas.width||y>=canvas.height){ pf.style.display='none'; return; } const p=ctx.getImageData(x,y,1,1).data; const hex=rgbToHex(p[0],p[1],p[2]); pf.querySelector('.pip').style.background=hex; pf.querySelector('.t').textContent=`${hex} (${x},${y})`; pf.style.display='block'; pf.style.left=(e.clientX+16)+'px'; pf.style.top=(e.clientY+16)+'px'; });
+  canvas.addEventListener('mouseleave',()=>pf.style.display='none');
+  canvas.addEventListener('click',e=>{ if(!loaded)return; const {x,y}=canvasPos(e); if(x<0||y<0||x>=canvas.width||y>=canvas.height)return; const p=ctx.getImageData(x,y,1,1).data; pickedHex=rgbToHex(p[0],p[1],p[2]); $('pickedSw').style.background=pickedHex; $('pickedHex').textContent=pickedHex; $('pickedRgb').textContent=`rgb(${p[0]},${p[1]},${p[2]})`; $('useAsFrom').disabled=false; $('useAsTo').disabled=false; });
+  $('useAsFrom').onclick=()=>$('colorFrom').value=pickedHex;
+  $('useAsTo').onclick=()=>$('colorTo').value=pickedHex;
+
+  /* rules */
+  $('tolerance').oninput=function(){ $('tolDisp').textContent=this.value; };
+  $('feather').oninput=function(){ $('featherDisp').textContent=this.value+'%'; };
+  $('livePreview').onchange=refreshCanvas;
+  $('addRuleBtn').onclick=()=>{
+    rules.push({ from:$('colorFrom').value, to:$('colorTo').value, tol:+$('tolerance').value, feather:+$('feather').value, preserve:$('preserveShading').checked });
+    renderRules(); refreshCanvas(); updateButtons(); toast('Rule added','ok');
+  };
+  function renderRules(){
+    const box=$('ruleList'); if(!rules.length){ box.innerHTML='<div class="help">No rules yet.</div>'; return; }
+    box.innerHTML=rules.map((r,i)=>`<div class="rule"><span class="mini" style="background:${r.from}"></span><span class="arrow">→</span><span class="mini" style="background:${r.to}"></span><span style="color:var(--mute);margin-left:auto;font-size:11px">tol ${r.tol}${r.feather?' · '+r.feather+'%':''}${r.preserve?' · shade':''}</span><button class="rm" data-i="${i}">×</button></div>`).join('');
+    els('.rm',box).forEach(b=>b.onclick=()=>{ rules.splice(+b.dataset.i,1); renderRules(); refreshCanvas(); updateButtons(); });
+  }
+  $('clearRulesBtn').onclick=()=>{ rules=[]; renderRules(); refreshCanvas(); updateButtons(); };
+
+  function colorDist(r1,g1,b1,r2,g2,b2){ return Math.sqrt((r1-r2)**2+(g1-g2)**2+(b1-b2)**2); }
+
+  /* Apply the current rules to a source ImageData, returning a NEW ImageData.
+     - feather: fades the swap toward the tolerance edge (soft blend)
+     - preserve: keeps each pixel's shading offset from the source color */
+  function computeSwapped(src){
+    const out=new ImageData(new Uint8ClampedArray(src.data), src.width, src.height);
+    const d=out.data;
+    const parsed=rules.map(r=>({ f:hexToRgb(r.from), t:hexToRgb(r.to), tol:r.tol, feather:r.feather||0, preserve:!!r.preserve }));
+    let n=0;
+    for(let i=0;i<d.length;i+=4){
+      if(d[i+3]===0) continue;
+      for(const r of parsed){
+        const dist=colorDist(d[i],d[i+1],d[i+2],r.f.r,r.f.g,r.f.b);
+        if(dist<=r.tol){
+          let a=1;
+          if(r.tol>0 && r.feather>0) a=clamp(1-(dist/r.tol)*(r.feather/100),0,1);
+          let tr=r.t.r, tg=r.t.g, tb=r.t.b;
+          if(r.preserve){ tr=clamp(r.t.r+(d[i]-r.f.r),0,255); tg=clamp(r.t.g+(d[i+1]-r.f.g),0,255); tb=clamp(r.t.b+(d[i+2]-r.f.b),0,255); }
+          d[i]  =Math.round(d[i]  *(1-a)+tr*a);
+          d[i+1]=Math.round(d[i+1]*(1-a)+tg*a);
+          d[i+2]=Math.round(d[i+2]*(1-a)+tb*a);
+          n++; break;
+        }
+      }
+    }
+    out._swapped=n; return out;
+  }
+  function refreshCanvas(){
+    if(!committed) return;
+    if($('livePreview').checked && rules.length) ctx.putImageData(computeSwapped(committed),0,0);
+    else ctx.putImageData(committed,0,0);
+  }
+
+  $('applySwapBtn').onclick=()=>{ // "Bake in" - commit the current rules permanently
+    if(!loaded||!rules.length||!committed)return;
+    history.push(committed); if(history.length>30) history.shift();
+    const result=computeSwapped(committed);
+    committed=result; rules=[];
+    ctx.putImageData(committed,0,0);
+    renderRules(); renderHistory(); updateButtons();
+    const swapped=result._swapped||0;
+    if(swapped===0) toast('No matching pixels - click the canvas to pick a real source color, or raise Tolerance.','err');
+    else toast(`Baked ${swapped.toLocaleString()} pixel swaps`,'ok');
+  };
+  $('recolorUndoBtn').onclick=()=>{ if(!history.length)return; committed=history.pop(); rules=[]; ctx.putImageData(committed,0,0); renderRules(); renderHistory(); updateButtons(); };
+  function renderHistory(){ $('recolorUndoBtn').disabled=!history.length; }
+
+  /* outputs - always WYSIWYG (bakes any pending rules into the exported pixels) */
+  function resultCanvas(){
+    const c=document.createElement('canvas'); c.width=canvas.width; c.height=canvas.height;
+    const data=(rules.length && committed) ? computeSwapped(committed) : committed;
+    if(data) c.getContext('2d').putImageData(data,0,0);
+    return c;
+  }
+  $('recolorExportBtn').onclick=()=>{ resultCanvas().toBlob(b=>download(b,(safeName(sourceName)||'variant')+'.png')); };
+  $('saveVariantBtn').onclick=()=>{ if(!loaded)return; openAddTrait(resultCanvas().toDataURL('image/png'), sourceName?sourceName+' (variant)':''); };
+
+  function updateButtons(){
+    const has=rules.length>0;
+    $('addRuleBtn').disabled=!loaded;
+    $('applySwapBtn').disabled=!loaded||!has;
+    $('clearRulesBtn').disabled=!has;
+    $('recolorExportBtn').disabled=!loaded;
+    $('saveVariantBtn').disabled=!loaded;
+  }
+
+  showEmpty(true); updateButtons(); renderRules();
+  onEnter.recolor = ()=>{ if(loaded) fitZoom(); };
+  /* Called on New/Open project: forget the loaded image, rules and history. */
+  App.resetRecolor = ()=>{
+    loaded=false; committed=null; rules=[]; history=[]; sourceName='';
+    canvas.width=1; canvas.height=1;
+    $('recolorInfo').textContent='No image loaded';
+    $('useAsFrom').disabled=true; $('useAsTo').disabled=true;
+    showEmpty(true); renderRules(); renderHistory(); updateButtons();
+  };
+})();
+
+/* ------------------------------------------------------------------ *
+ * 8. POINTS SYSTEM  (global)
+ * ------------------------------------------------------------------ */
+function calcTraitPoints(trait, layer){
+  const cfg = App.project.pointsConfig;
+  const total = layer.traits.reduce((s,t)=>s+(t.weight||0),0);
+  if (total<=0) return 0;
+  const pct = (trait.weight/total)*100;
+  if (pct<=0) return 0;
+  return Math.round(cfg.basePoints / Math.pow(pct, cfg.exponent));
+}
+function calcNftScore(combo){
+  const cfg = App.project.pointsConfig;
+  let base=0, rare=0; const tp=[];
+  for (const c of combo){
+    const total=c.layer.traits.reduce((s,t)=>s+(t.weight||0),0);
+    const pct= total>0 ? (c.trait.weight/total)*100 : 0;
+    const pts=calcTraitPoints(c.trait,c.layer);
+    base+=pts; if(pct>0&&pct<cfg.rareThresholdPct) rare++;
+    tp.push({traitType:c.layer.traitType||c.layer.name, value:c.trait.name, points:pts, rarityPct:pct});
+  }
+  const mult = cfg.multipliers[Math.min(rare,4)] || 1;
+  return { baseScore:base, rareCount:rare, multiplier:mult, totalPoints:Math.round(base*mult), traitPoints:tp };
+}
+
+function syncPointsForm(){
+  const c=App.project.pointsConfig;
+  $('ptBase').value=c.basePoints; $('ptExp').value=c.exponent; $('ptExpVal').textContent=(+c.exponent).toFixed(1);
+  $('ptRare').value=c.rareThresholdPct;
+  $('ptM0').value=c.multipliers[0]??1; $('ptM2').value=c.multipliers[2]??1.5; $('ptM3').value=c.multipliers[3]??2; $('ptM4').value=c.multipliers[4]??3;
+  $('ptExample').textContent = Math.round(c.basePoints/Math.pow(5,c.exponent))+' pts';
+}
+function readPointsForm(){
+  const c=App.project.pointsConfig;
+  c.basePoints=Number($('ptBase').value)||100;
+  c.exponent=Number($('ptExp').value)||1.5;
+  c.rareThresholdPct=Number($('ptRare').value)||5;
+  c.multipliers[0]=Number($('ptM0').value)||1; c.multipliers[1]=c.multipliers[0];
+  c.multipliers[2]=Number($('ptM2').value)||1.5; c.multipliers[3]=Number($('ptM3').value)||2; c.multipliers[4]=Number($('ptM4').value)||3;
+  $('ptExpVal').textContent=(+c.exponent).toFixed(1);
+  $('ptExample').textContent=Math.round(c.basePoints/Math.pow(5,c.exponent))+' pts';
+  updatePointsPreview(); renderTraitPointsColumns(); markDirty();
+}
+['ptBase','ptExp','ptRare','ptM0','ptM2','ptM3','ptM4'].forEach(id=>$(id).addEventListener('input',readPointsForm));
+els('#ptTabs .tab').forEach(t=>t.onclick=()=>{ els('#ptTabs .tab').forEach(x=>x.classList.remove('active')); els('#view-layers .tabpane').forEach(p=>p.classList.remove('active')); t.classList.add('active'); $('pt-'+t.dataset.tab).classList.add('active'); });
+
+function updatePointsPreview(){
+  const box=$('ptPreview'); if(!box) return;
+  const active=App.project.layers.filter(l=>l.enabled&&l.traits.length);
+  if(!active.length){ box.innerHTML='<div class="help">Add layers to preview points.</div>'; return; }
+  let html='';
+  for(const l of active){
+    const total=l.traits.reduce((s,t)=>s+(t.weight||0),0);
+    html+=`<div style="font-size:11px;color:var(--primary-2);font-weight:700;margin:8px 0 4px">${escapeHtml(l.traitType||l.name)}</div>`;
+    html+='<table class="mini-table"><tr><th>Trait</th><th style="text-align:right">Rarity</th><th style="text-align:right">Pts</th></tr>';
+    [...l.traits].sort((a,b)=>a.weight-b.weight).forEach(t=>{
+      const pct= total>0? (t.weight/total*100):0; const pts=calcTraitPoints(t,l);
+      const rare= pct>0 && pct<App.project.pointsConfig.rareThresholdPct;
+      html+=`<tr><td>${escapeHtml(t.name)}${rare?' ⭐':''}</td><td class="r">${pct.toFixed(1)}%</td><td class="v">${pts}</td></tr>`;
+    });
+    html+='</table>';
+  }
+  box.innerHTML=html;
+}
+
+/* ------------------------------------------------------------------ *
+ * 9. LAYERS MODULE  (global)
+ * ------------------------------------------------------------------ */
+function parseFilename(name){
+  const base=name.replace(/\.[^.]+$/,'');
+  const m=base.match(/^(.*?)#(\d+(?:\.\d+)?)$/);
+  if(m) return {name:m[1].trim(), weight:parseFloat(m[2])};
+  return {name:base, weight:50};
+}
+
+$('importFolderBtn').onclick=()=>$('folderInput').click();
+$('layersEmptyImport').onclick=()=>$('folderInput').click();
+$('homeImportLayers') && ($('homeImportLayers').onclick=()=>{ go('layers'); setTimeout(()=>$('folderInput').click(),50); });
+$('addLayerBtn').onclick=async ()=>{
+  const name=await promptText('New layer','Layer name (e.g. Background, Eyes)','Layer '+(App.project.layers.length+1));
+  if(name){ createLayer(name.trim()); markDirty(); updateStats(); refreshGenerateState(); }
+};
+
+$('folderInput').onchange=async e=>{
+  const files=Array.from(e.target.files); e.target.value='';
+  if(!files.length)return;
+  showProgress('Importing traits', `Reading ${files.length} files…`);
+  const groups={};
+  for(const f of files){
+    const path=f.webkitRelativePath||f.name; const parts=path.split('/');
+    if(parts.length<2)continue;
+    const layerName=parts[parts.length-2];
+    if(!/\.(png|jpe?g|webp|gif|svg)$/i.test(f.name))continue;
+    (groups[layerName]=groups[layerName]||[]).push(f);
+  }
+  const names=Object.keys(groups).sort();
+  if(!names.length){ hideProgress(); toast('No images found. Use one sub-folder per layer.','err'); return; }
+  let done=0, firstImg=null;
+  for(const ln of names){
+    updateProgress(done/names.length, `Layer: ${ln}`);
+    const layer={ id:rid('layer'), name:ln, traitType:ln, enabled:true, expanded:false, traits:[] };
+    for(const f of groups[ln]){
+      try{ const dataUrl=await fileToDataUrl(f); const img=await imageFromDataUrl(dataUrl); const p=parseFilename(f.name);
+        layer.traits.push({id:rid('trait'), name:p.name, weight:p.weight, dataUrl, _img:img}); if(!firstImg)firstImg=img; }catch(err){}
+    }
+    layer.traits.sort((a,b)=>a.name.localeCompare(b.name));
+    if(layer.traits.length) App.project.layers.push(layer);
+    done++;
+  }
+  hideProgress();
+  if(firstImg && +$('genW').value===512 && +$('genH').value===512){
+    App.project.generation.width=firstImg.naturalWidth; App.project.generation.height=firstImg.naturalHeight; syncGenerateForm();
+  }
+  markDirty(); renderLayers(); updateStats(); updatePointsPreview(); refreshGenerateState();
+  toast(`Imported ${names.length} layer${names.length===1?'':'s'}`,'ok');
+};
+
+function renderLayers(){
+  const list=$('layersList'); if(!list) return;
+  const empty=$('layersEmpty');
+  if(!App.project.layers.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  list.innerHTML='';
+  App.project.layers.forEach((layer,idx)=>{
+    const card=document.createElement('div');
+    card.className='layer-card'+(layer.expanded?' open':'');
+    card.draggable=true; card.dataset.idx=idx;
+    const last=App.project.layers.length-1;
+    card.innerHTML=`
+      <div class="layer-head">
+        <span class="drag-h" title="Drag to reorder">⋮⋮</span>
+        <input class="layer-name-in" value="${escapeHtml(layer.traitType)}" title="Trait type (metadata label)">
+        <span class="tcount">${layer.traits.length}</span>
+        <button class="iconbtn mvup" title="Move up (renders further back)" ${idx===0?'disabled':''}>▲</button>
+        <button class="iconbtn mvdn" title="Move down (renders further front)" ${idx===last?'disabled':''}>▼</button>
+        <button class="iconbtn addt" title="Add image">＋</button>
+        <button class="iconbtn ${layer.enabled?'':'off'} vis" title="Toggle in generation">${layer.enabled?'👁':'🚫'}</button>
+        <button class="iconbtn exp" title="Expand">${layer.expanded?'▾':'▸'}</button>
+        <button class="iconbtn del" title="Delete layer">🗑</button>
+      </div>
+      <div class="layer-body"><div class="help" style="margin-bottom:6px">Folder: <b>${escapeHtml(layer.name)}</b></div><div class="trait-list" id="tl-${idx}"></div></div>`;
+    list.appendChild(card);
+    if(layer.expanded) renderTraits(idx);
+
+    const move=(from,to)=>{ if(to<0||to>last)return; const m=App.project.layers.splice(from,1)[0]; App.project.layers.splice(to,0,m); markDirty(); renderLayers(); updateStats(); };
+    const nameIn=el('.layer-name-in',card);
+    nameIn.oninput=e=>{ layer.traitType=e.target.value; markDirty(); };
+    nameIn.onmousedown=e=>{ card.draggable=false; };
+    nameIn.onblur=()=>{ card.draggable=true; };
+    el('.mvup',card).onclick=()=>move(idx,idx-1);
+    el('.mvdn',card).onclick=()=>move(idx,idx+1);
+    el('.vis',card).onclick=()=>{ layer.enabled=!layer.enabled; markDirty(); renderLayers(); updateStats(); refreshGenerateState(); };
+    el('.exp',card).onclick=()=>{ layer.expanded=!layer.expanded; renderLayers(); };
+    el('.addt',card).onclick=()=>{ layerImgTarget=layer.id; $('layerImgInput').click(); };
+    el('.del',card).onclick=async ()=>{ if(await confirmDialog('Delete layer?','“'+(layer.traitType||layer.name)+'” and its '+layer.traits.length+' trait(s) will be removed.','Delete')){ App.project.layers.splice(idx,1); markDirty(); renderLayers(); updateStats(); updatePointsPreview(); refreshGenerateState(); } };
+
+    card.addEventListener('dragstart',e=>{ if(!card.draggable){e.preventDefault();return;} e.dataTransfer.setData('text/plain',idx); card.classList.add('dragging'); });
+    card.addEventListener('dragend',()=>card.classList.remove('dragging'));
+    card.addEventListener('dragover',e=>{ e.preventDefault(); card.classList.add('drop-hi'); });
+    card.addEventListener('dragleave',()=>card.classList.remove('drop-hi'));
+    card.addEventListener('drop',e=>{ e.preventDefault(); card.classList.remove('drop-hi'); const from=+e.dataTransfer.getData('text/plain'); if(from!==idx&&!isNaN(from)){ const to=from<idx?idx-1:idx; const m=App.project.layers.splice(from,1)[0]; App.project.layers.splice(to,0,m); markDirty(); renderLayers(); updateStats(); } });
+  });
+}
+
+let layerImgTarget=null;
+$('layerImgInput').onchange=async e=>{
+  const files=Array.from(e.target.files); e.target.value='';
+  const layer=App.project.layers.find(l=>l.id===layerImgTarget); if(!layer||!files.length)return;
+  for(const f of files){ try{ const dataUrl=await fileToDataUrl(f); const img=await imageFromDataUrl(dataUrl); const p=parseFilename(f.name); layer.traits.push({id:rid('trait'),name:p.name,weight:p.weight,dataUrl,_img:img}); }catch(err){} }
+  layer.traits.sort((a,b)=>a.name.localeCompare(b.name)); layer.expanded=true;
+  markDirty(); renderLayers(); updateStats(); updatePointsPreview(); refreshGenerateState();
+  toast(`Added ${files.length} image${files.length===1?'':'s'}`,'ok');
+};
+
+function renderTraits(idx){
+  const layer=App.project.layers[idx]; const box=$('tl-'+idx); if(!box)return;
+  const total=layer.traits.reduce((s,t)=>s+(t.weight||0),0);
+  if(!layer.traits.length){ box.innerHTML='<div class="help">No traits. Use ＋ to add images, or draw one in the Studio.</div>'; return; }
+  box.innerHTML='';
+  layer.traits.forEach((t,ti)=>{
+    const rar= total>0? (t.weight/total*100).toFixed(1)+'%':'-';
+    const row=document.createElement('div'); row.className='trait-row';
+    row.innerHTML=`<img class="trait-thumb" src="${t.dataUrl}"><span class="trait-nm" title="${escapeHtml(t.name)}">${escapeHtml(t.name)}</span>
+      <input type="number" class="trait-w" value="${t.weight}" min="0" step="0.1" aria-label="Rarity weight for ${escapeHtml(t.name)}"><span class="trait-rar">${rar}</span><span class="trait-pts">${calcTraitPoints(t,layer)}pt</span>
+      <button class="iconbtn deltr" title="Delete trait" aria-label="Delete ${escapeHtml(t.name)}">×</button>`;
+    box.appendChild(row);
+    // update the model + derived read-outs only - never rebuild the list while
+    // the user is typing, or the focused input would be destroyed each keystroke
+    el('.trait-w',row).oninput=e=>{ let v=parseFloat(e.target.value); t.weight=(Number.isFinite(v)&&v>=0)?v:0; markDirty(); refreshTraitReadouts(idx); updateStats(); updatePointsPreview(); };
+    el('.deltr',row).onclick=async ()=>{ if(!(await confirmDialog('Delete trait?','“'+t.name+'” will be removed from '+(layer.traitType||layer.name)+'. This cannot be undone.','Delete'))) return; layer.traits.splice(ti,1); markDirty(); renderTraits(idx); renderLayers(); updateStats(); updatePointsPreview(); refreshGenerateState(); };
+  });
+}
+/* Update rarity% / points read-outs in place, keeping inputs (and focus) intact. */
+function refreshTraitReadouts(idx){
+  const layer=App.project.layers[idx]; const box=$('tl-'+idx); if(!box)return;
+  const total=layer.traits.reduce((s,t)=>s+(t.weight||0),0);
+  const rows=box.querySelectorAll('.trait-row');
+  layer.traits.forEach((t,ti)=>{ const row=rows[ti]; if(!row)return;
+    const rar=el('.trait-rar',row), pts=el('.trait-pts',row);
+    if(rar) rar.textContent= total>0? (t.weight/total*100).toFixed(1)+'%':'-';
+    if(pts) pts.textContent=calcTraitPoints(t,layer)+'pt';
+  });
+}
+function renderTraitPointsColumns(){ App.project.layers.forEach((l,i)=>{ if(l.expanded) refreshTraitReadouts(i); }); }
+
+function updateStats(){
+  const grid=$('statsGrid'); if(!grid)return;
+  const active=App.project.layers.filter(l=>l.enabled&&l.traits.length);
+  const combos=active.reduce((p,l)=>p*l.traits.length,1);
+  const traits=App.project.layers.reduce((s,l)=>s+l.traits.length,0);
+  grid.innerHTML=`
+    <div class="statbox" style="margin:0"><div class="srow"><span>Layers</span><span class="v">${active.length}/${App.project.layers.length}</span></div></div>
+    <div class="statbox" style="margin:0"><div class="srow"><span>Traits</span><span class="v">${traits}</span></div></div>
+    <div class="statbox" style="margin:0;grid-column:1/-1"><div class="srow"><span>Max unique combos</span><span class="v">${active.length?combos.toLocaleString():0}</span></div></div>`;
+  renderHome();
+}
+onEnter.layers = ()=>{ renderLayers(); updateStats(); updatePointsPreview(); syncPointsForm(); };
+
+/* Prompt-for-text modal (built on demand) */
+function promptText(title, label, initial){
+  return new Promise(resolve=>{
+    const ov=document.createElement('div'); ov.className='overlay show';
+    ov.innerHTML=`<div class="modal"><h3>${escapeHtml(title)}</h3>
+      <div class="row"><label class="fld">${escapeHtml(label)}</label><input type="text" id="__pmt" value="${escapeHtml(initial||'')}"></div>
+      <div class="modal-actions"><button class="btn btn-ghost" data-x>Cancel</button><button class="btn btn-primary" data-ok>OK</button></div></div>`;
+    document.body.appendChild(ov);
+    const inp=el('#__pmt',ov); setTimeout(()=>{inp.focus();inp.select();},30);
+    const done=v=>{ ov.remove(); resolve(v); };
+    el('[data-ok]',ov).onclick=()=>done(inp.value.trim()||null);
+    el('[data-x]',ov).onclick=()=>done(null);
+    inp.onkeydown=e=>{ if(e.key==='Enter')done(inp.value.trim()||null); if(e.key==='Escape')done(null); };
+    ov.onclick=e=>{ if(e.target===ov)done(null); };
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * 10. GENERATE MODULE
+ * ------------------------------------------------------------------ */
+function syncGenerateForm(){
+  const g=App.project.generation;
+  $('genCount').value=g.count; $('genStart').value=g.startNum; $('genW').value=g.width; $('genH').value=g.height;
+  $('genFormat').value=g.format; $('genUnique').checked=g.forceUnique; $('genSha').checked=g.includeSha; $('genPixel').checked=g.pixelPerfect;
+  $('nameTpl').value=App.project.nft.nameTemplate;
+}
+function readGenerateForm(){
+  const g=App.project.generation;
+  g.count=clamp(parseInt($('genCount').value)||1,1,MAX_COUNT);
+  g.startNum=Math.max(1,parseInt($('genStart').value)||1);
+  g.width=clamp(parseInt($('genW').value)||512,1,MAX_DIM);
+  g.height=clamp(parseInt($('genH').value)||512,1,MAX_DIM);
+  g.format=$('genFormat').value; g.forceUnique=$('genUnique').checked; g.includeSha=$('genSha').checked; g.pixelPerfect=$('genPixel').checked;
+  App.project.nft.nameTemplate=$('nameTpl').value||'#{n}';
+  // reflect any clamping back into the fields so the user sees the real value
+  syncGenerateForm();
+  markDirty();
+}
+['genCount','genStart','genW','genH','genFormat','genUnique','genSha','genPixel','nameTpl'].forEach(id=>$(id).addEventListener('change',readGenerateForm));
+
+// only layers that are enabled AND have at least one drawable (decoded) trait
+function activeLayers(){ return App.project.layers.filter(l=>l.enabled && l.traits.some(t=>t._img)); }
+function drawableTraits(layer){ return layer.traits.filter(t=>t._img); }
+function refreshGenerateState(){
+  const active=activeLayers();
+  const ok=active.length>0;
+  $('generateBtn').disabled=!ok;
+  $('genHint').textContent= ok ? `${active.length} active layer${active.length===1?'':'s'} · up to ${active.reduce((p,l)=>p*drawableTraits(l).length,1).toLocaleString()} unique combos.` : 'Add at least one layer with traits to enable generation.';
+  if(typeof refreshExportState==='function') refreshExportState();
+}
+function nftName(num,total){ return (App.project.nft.nameTemplate||'#{n}').replace(/\{n\}/g,num).replace(/\{total\}/g,total); }
+
+function randomCombo(){ return activeLayers().map(layer=>({layer,trait:weightedPick(drawableTraits(layer))})); }
+function weightedPick(items){
+  const total=items.reduce((s,t)=>s+(t.weight||0),0);
+  if(total<=0) return items[Math.floor(Math.random()*items.length)];
+  let r=Math.random()*total;
+  for(const t of items){ r-=t.weight; if(r<=0) return t; }
+  return items[items.length-1];
+}
+
+function drawCombo(ctx,w,h,combo,pixelPerfect){
+  ctx.imageSmoothingEnabled=!pixelPerfect;
+  ctx.clearRect(0,0,w,h);
+  for(const {trait} of combo){ if(trait._img) ctx.drawImage(trait._img,0,0,w,h); }
+}
+
+function renderPreview(combo, storedItem){
+  if(!combo||!combo.length){ return; }
+  const g=App.project.generation, canvas=$('genCanvas');
+  canvas.width=g.width; canvas.height=g.height;
+  drawCombo(canvas.getContext('2d'),g.width,g.height,combo,g.pixelPerfect);
+  $('genEmpty').classList.add('hidden');
+  $('genPreviewBox').classList.remove('hidden'); $('genControls').classList.remove('hidden'); $('genMeta').classList.remove('hidden');
+  const dna=combo.map(c=>c.trait.name).join(' | ');
+  $('pvDna').textContent='DNA  '+dna;
+  const score= storedItem? storedItem.score : calcNftScore(combo);
+  if(storedItem){ $('pvName').textContent=nftName(storedItem.num,App.generated.length)+' · '+score.totalPoints+' pts ('+score.multiplier+'×)'; $('pvIdx').textContent=(App.previewIndex+1)+' / '+App.generated.length; }
+  else { $('pvName').textContent='Preview · '+score.totalPoints+' pts'; $('pvIdx').textContent='shuffle'; }
+  $('pvChips').innerHTML=combo.map(c=>`<span class="chip"><b>${escapeHtml(c.layer.traitType||c.layer.name)}:</b> ${escapeHtml(c.trait.name)} <span class="p">${calcTraitPoints(c.trait,c.layer)}pt</span></span>`).join('');
+}
+$('pvShuffle').onclick=()=>{ if(!activeLayers().length){ toast('No active layers','err'); return; } App.previewCombo=randomCombo(); renderPreview(App.previewCombo,null); };
+$('pvPrev').onclick=()=>{ if(!App.generated.length)return; App.previewIndex=(App.previewIndex-1+App.generated.length)%App.generated.length; showGenerated(App.previewIndex); };
+$('pvNext').onclick=()=>{ if(!App.generated.length)return; App.previewIndex=(App.previewIndex+1)%App.generated.length; showGenerated(App.previewIndex); };
+function showGenerated(i){ const it=App.generated[i]; if(!it)return; renderPreview(it.combo,it); }
+
+$('generateBtn').onclick=async ()=>{
+  readGenerateForm();
+  const active=activeLayers();
+  if(!active.length){ toast('No active layers','err'); return; }
+  // gentle nudge: capture the collection name early instead of blocking at Export
+  if(!App.project.meta.name){
+    const nm=await promptText('Name your collection','This becomes the collection name in every token\'s metadata.','');
+    if(nm){ App.project.meta.name=nm; if($('collName'))$('collName').value=nm; if($('homeProjName'))$('homeProjName').value=nm; markDirty(); }
+  }
+  const g=App.project.generation;
+  const maxCombos=active.reduce((p,l)=>p*drawableTraits(l).length,1);
+  let count=g.count;
+  if(g.forceUnique&&count>maxCombos){ count=maxCombos; toast(`Only ${maxCombos.toLocaleString()} unique combos possible - capping.`); }
+
+  // free previous object URLs
+  App.generated.forEach(it=>{ if(it.url) URL.revokeObjectURL(it.url); });
+  App.generated=[]; App.cancel=false;
+  showProgress('Generating collection','Starting…');
+  try {
+    const oc=document.createElement('canvas'); oc.width=g.width; oc.height=g.height;
+    const octx=oc.getContext('2d');
+    if(!octx) throw new Error('Could not create a canvas at '+g.width+'×'+g.height+' - try a smaller size.');
+    const seen=new Set(); let i=0, attempts=0; const maxAttempts=Math.max(count*60,1000);
+    while(i<count && attempts<maxAttempts && !App.cancel){
+      attempts++;
+      const combo=active.map(l=>({layer:l,trait:weightedPick(drawableTraits(l))}));
+      const uniqKey=combo.map(c=>c.layer.id+':'+c.trait.id).join('|'); // dedup on identity, not name
+      if(g.forceUnique && seen.has(uniqKey)) continue;
+      seen.add(uniqKey);
+      drawCombo(octx,g.width,g.height,combo,g.pixelPerfect);
+      const blob=await new Promise(r=>oc.toBlob(r,g.format,0.95));
+      if(!blob) throw new Error('Image encoding failed - the output size may be too large.');
+      const dna=combo.map(c=>c.trait.name).join('|'); // human-readable, for CSV/manifest
+      App.generated.push({ dna, combo, blob, url:URL.createObjectURL(blob), score:calcNftScore(combo), num:g.startNum+i });
+      i++;
+      if(i%5===0||i===count){ updateProgress(i/count,`Generated ${i} / ${count}`); await new Promise(r=>setTimeout(r,0)); }
+    }
+    if(App.cancel) toast(`Cancelled - ${App.generated.length} generated.`);
+    else if(App.generated.length<count && g.forceUnique) toast(`Generated ${App.generated.length} unique (ran out of combos).`,'ok');
+    else toast(`Generated ${App.generated.length} NFTs`,'ok');
+  } catch(err){
+    toast(err.message||'Generation failed','err');
+  } finally {
+    hideProgress();
+  }
+
+  if(App.generated.length){ App.previewIndex=0; showGenerated(0); renderGallery(); renderAnalytics(); }
+  refreshGenerateState();
+  if(typeof refreshExportState==='function') refreshExportState();
+};
+$('progressCancel').onclick=()=>{ App.cancel=true; };
+
+function renderGallery(){
+  const box=$('gallery'), empty=$('galleryEmpty');
+  if(!App.generated.length){ box.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  // rank by score for the ⭐ ranking badge
+  const ranked=[...App.generated].map((it,idx)=>({idx,score:it.score.totalPoints})).sort((a,b)=>b.score-a.score);
+  const rankOf={}; ranked.forEach((r,pos)=>rankOf[r.idx]=pos+1);
+  box.innerHTML=App.generated.slice(0,300).map((it,idx)=>`<div class="gcell" data-i="${idx}" title="${escapeHtml(nftName(it.num,App.generated.length))} · ${it.score.totalPoints} pts"><span class="rk">#${rankOf[idx]}</span><img src="${it.url}"></div>`).join('');
+  els('.gcell',box).forEach(c=>c.onclick=()=>{ App.previewIndex=+c.dataset.i; showGenerated(App.previewIndex); $('genCanvas').scrollIntoView({behavior:'smooth',block:'center'}); });
+  if(App.generated.length>300){ box.insertAdjacentHTML('beforeend',`<div class="help" style="grid-column:1/-1">Showing first 300 of ${App.generated.length}. Export to get them all.</div>`); }
+  applyA11y();
+}
+
+function renderAnalytics(){
+  const panel=$('genStatsPanel'), box=$('genStats');
+  if(!App.generated.length){ panel.style.display='none'; return; }
+  panel.style.display='block';
+  const scores=App.generated.map(it=>it.score.totalPoints);
+  let total=0, min=Infinity, max=-Infinity;
+  for(const s of scores){ total+=s; if(s<min)min=s; if(s>max)max=s; } // reduce loop - safe for 10k+ items
+  const avg=total/scores.length;
+  const ranked=App.generated.map(it=>({num:it.num,name:nftName(it.num,App.generated.length),s:it.score.totalPoints})).sort((a,b)=>b.s-a.s);
+  const range=(max-min)||1; const buckets=new Array(8).fill(0);
+  scores.forEach(s=>buckets[Math.min(7,Math.floor((s-min)/range*8))]++);
+  const maxB=Math.max(...buckets,1);
+  let html=`<div class="statbox"><h5>Points summary</h5>
+    <div class="srow"><span>Total</span><span class="v">${total.toLocaleString()}</span></div>
+    <div class="srow"><span>Min / Max</span><span class="v">${min.toLocaleString()} / ${max.toLocaleString()}</span></div>
+    <div class="srow"><span>Average</span><span class="v">${Math.round(avg).toLocaleString()}</span></div></div>
+    <div class="statbox"><h5>Top 10 rarest</h5>${ranked.slice(0,10).map(r=>`<div class="srow"><span>${escapeHtml(r.name)}</span><span class="v">${r.s.toLocaleString()} pts</span></div>`).join('')}</div>
+    <div class="statbox"><h5>Score distribution</h5>`;
+  for(let i=0;i<8;i++){ const lo=Math.round(min+range/8*i),hi=Math.round(min+range/8*(i+1)); html+=`<div class="distrow"><span class="lab">${lo}-${hi}</span><div class="bar"><span style="width:${buckets[i]/maxB*100}%"></span></div><span class="ct">${buckets[i]}</span></div>`; }
+  html+='</div>';
+  box.innerHTML=html;
+}
+
+onEnter.generate = ()=>{
+  syncGenerateForm(); refreshGenerateState();
+  if(App.generated.length){ showGenerated(App.previewIndex); renderGallery(); renderAnalytics(); }
+  else if(App.previewCombo){ renderPreview(App.previewCombo,null); }
+  else if(activeLayers().length){ App.previewCombo=randomCombo(); renderPreview(App.previewCombo,null); }
+};
+
+/* ------------------------------------------------------------------ *
+ * 11. EXPORT MODULE + METADATA
+ * ------------------------------------------------------------------ */
+function syncExportForm(){
+  const m=App.project.meta, n=App.project.nft;
+  $('collName').value=m.name||''; $('collId').value=m.id||''; $('collDesc').value=m.description||'';
+  $('collIcon').value=m.icon||''; $('collBanner').value=m.banner||''; $('collWebsite').value=m.website||'';
+  $('collTwitter').value=m.twitter||''; $('collDiscord').value=m.discord||'';
+  $('metaFormat').value=n.format; $('nftDesc').value=n.description||''; $('mintTool').value=n.mintingTool||'FlipThisFoundry/1.0';
+  $('sensitive').checked=!!n.sensitive; $('dataType').value=n.dataType||'ImageObject'; $('encFormat').value=n.encodingFormat||'image/png';
+  $('creatorName').value=n.creatorName||''; $('creatorUrl').value=n.creatorUrl||''; $('creatorType').value=n.creatorType||'Person';
+  $('ercBase').value=n.ercBase||''; $('ercExternal').value=n.ercExternal||'';
+  toggleFormatFields();
+}
+function readExportForm(){
+  const m=App.project.meta, n=App.project.nft;
+  m.name=$('collName').value; m.id=$('collId').value; m.description=$('collDesc').value;
+  m.icon=$('collIcon').value; m.banner=$('collBanner').value; m.website=$('collWebsite').value;
+  m.twitter=$('collTwitter').value; m.discord=$('collDiscord').value;
+  n.format=$('metaFormat').value; n.description=$('nftDesc').value; n.mintingTool=$('mintTool').value;
+  n.sensitive=$('sensitive').checked; n.dataType=$('dataType').value; n.encodingFormat=$('encFormat').value;
+  n.creatorName=$('creatorName').value; n.creatorUrl=$('creatorUrl').value; n.creatorType=$('creatorType').value;
+  n.ercBase=$('ercBase').value; n.ercExternal=$('ercExternal').value;
+  markDirty(); renderHome();
+}
+els('#view-export input, #view-export textarea, #view-export select').forEach(i=>i.addEventListener('change',readExportForm));
+$('metaFormat').addEventListener('change',toggleFormatFields);
+function toggleFormatFields(){
+  const erc=$('metaFormat').value==='ERC-721';
+  $('ercFields').style.display=erc?'block':'none';
+  $('chipFields').style.display=erc?'none':'block';
+}
+$('genIdBtn').onclick=()=>{ App.project.meta.id=uuid(); $('collId').value=App.project.meta.id; markDirty(); };
+
+function ext(){ const f=App.project.generation.format; return f==='image/jpeg'?'jpg':f==='image/webp'?'webp':'png'; }
+function collectionAttrs(){
+  const m=App.project.meta, a=[];
+  if(m.description) a.push({type:'description',value:m.description});
+  if(m.icon) a.push({type:'icon',value:m.icon});
+  if(m.banner) a.push({type:'banner',value:m.banner});
+  if(m.website) a.push({type:'website',value:m.website});
+  if(m.twitter) a.push({type:'twitter',value:m.twitter});
+  if(m.discord) a.push({type:'discord',value:m.discord});
+  return a;
+}
+function ensureCollectionId(){ if(!App.project.meta.id){ App.project.meta.id=uuid(); if($('collId'))$('collId').value=App.project.meta.id; } return App.project.meta.id; }
+function ercBaseValid(){ return /^(ipfs:\/\/|https?:\/\/|ar:\/\/)/i.test((App.project.nft.ercBase||'').trim()); }
+/* Layers that actually appear in the generated set (stable across later edits). */
+function generatedLayers(){
+  const seen=new Map();
+  App.generated.forEach(it=>it.combo.forEach(c=>{ if(!seen.has(c.layer.id)) seen.set(c.layer.id,{id:c.layer.id,name:c.layer.traitType||c.layer.name}); }));
+  return [...seen.values()];
+}
+function buildNftMetadata(item, total, rank){
+  const n=App.project.nft, m=App.project.meta, num=item.num, name=nftName(num,total), score=item.score;
+  // marketplace-standard attribute shape: {trait_type, value} (+ display_type for numbers)
+  if(n.format==='ERC-721'){
+    const attrs=score.traitPoints.map(tp=>({trait_type:tp.traitType,value:tp.value}));
+    attrs.push({trait_type:'Total Points',value:score.totalPoints,display_type:'number'});
+    attrs.push({trait_type:'Rarity Rank',value:rank,display_type:'number'});
+    const md={ name, description:n.description||'', image:(n.ercBase||'')+num+'.'+ext(), attributes:attrs };
+    if(n.ercExternal) md.external_url=n.ercExternal;
+    return md;
+  }
+  // Chia CHIP formats - attributes stay spec-clean (trait_type/value only)
+  const attrs=score.traitPoints.map(tp=>({trait_type:tp.traitType,value:tp.value}));
+  attrs.push({trait_type:'Total Points',value:score.totalPoints});
+  attrs.push({trait_type:'Rarity Rank',value:rank});
+  const md={ format:'CHIP-0007', name, description:n.description||'',
+    minting_tool:n.mintingTool||MINT_TOOL, sensitive_content:!!n.sensitive,
+    series_number:num, series_total:total, attributes:attrs,
+    collection:{ name:m.name||'Untitled Collection', id:m.id||ensureCollectionId(), attributes:collectionAttrs() },
+    points:{ base_score:score.baseScore, multiplier:score.multiplier, total:score.totalPoints, rare_trait_count:score.rareCount, rarity_rank:rank } };
+  if(n.format==='CHIP-0015'||n.format==='CHIP-0021'){
+    const data={ '@context':'https://schema.org/', '@type':n.dataType||'ImageObject', encodingFormat:n.encodingFormat||'image/png' };
+    if(n.creatorName) data.creator=[{ '@type':n.creatorType||'Person', name:n.creatorName, url:n.creatorUrl||undefined }];
+    data.identifier=[{ '@type':'PropertyValue', propertyID:'edition', value:num+'/'+total }];
+    md.data=data;
+  }
+  return md;
+}
+function computeRankMap(){
+  const ranked=App.generated.map((it,i)=>({i,s:it.score.totalPoints})).sort((a,b)=>b.s-a.s);
+  const map={}; ranked.forEach((r,pos)=>map[r.i]=pos+1); return map;
+}
+
+function refreshExportState(){
+  const has=App.generated.length>0;
+  ['exportZipBtn','exportMetaBtn','exportCsvBtn'].forEach(id=>$(id).disabled=!has);
+  $('exGenCount').textContent=App.generated.length;
+  $('exReady').textContent=has?'Yes':'No';
+  const emptyEl=$('exportEmpty'), contentEl=$('exportContent');
+  if(emptyEl && contentEl){ emptyEl.style.display=has?'none':'block'; contentEl.style.display=has?'grid':'none'; }
+}
+
+async function preExportChecks(){
+  if(!App.project.meta.name){ toast('Add a collection name first','err'); go('export'); $('collName').focus(); return false; }
+  if(App.project.nft.format==='ERC-721' && !ercBaseValid()){
+    const ok=await confirmDialog('Image base URI looks invalid',
+      'ERC-721 tokens need an absolute image base (ipfs://…, https://… or ar://…). Without it the "image" field becomes a bare filename that marketplaces can\'t resolve. Export anyway?','Export anyway');
+    if(!ok){ go('export'); $('ercBase').focus(); return false; }
+  }
+  return true;
+}
+
+$('exportZipBtn').onclick=async ()=>{
+  if(!App.generated.length)return;
+  readExportForm(); ensureCollectionId();
+  if(!(await preExportChecks())) return;
+  App.cancel=false;
+  showProgress('Exporting collection','Packaging…');
+  try {
+    const total=App.generated.length, rank=computeRankMap(), files=[];
+    const includeSha=App.project.generation.includeSha;
+    let totalPts=0; App.generated.forEach(it=>totalPts+=it.score.totalPoints);
+    const manifest={ collection:App.project.meta.name, collection_id:App.project.meta.id, format:App.project.nft.format,
+      generated_by:'FlipThisFoundry by Fiend Studios', total, collection_total_points:totalPts,
+      points_config:App.project.pointsConfig, nfts:[] };
+    for(let i=0;i<total && !App.cancel;i++){
+      const it=App.generated[i], bytes=new Uint8Array(await it.blob.arrayBuffer());
+      const md=buildNftMetadata(it,total,rank[i]);
+      let sha=null;
+      if(includeSha){ sha=await sha256Hex(bytes.buffer); if(md.data) md.data.sha256=sha; }
+      files.push({name:`images/${it.num}.${ext()}`, data:bytes});
+      files.push({name:`metadata/${it.num}.json`, data:JSON.stringify(md,null,2)});
+      const rec={ number:it.num, name:nftName(it.num,total), dna:it.dna, rarity_rank:rank[i],
+        total_points:it.score.totalPoints, reward_pct: totalPts>0? +((it.score.totalPoints/totalPts*100).toFixed(6)):0,
+        traits:it.combo.map(c=>({type:c.layer.traitType||c.layer.name, value:c.trait.name})) };
+      if(sha) rec.sha256=sha;
+      manifest.nfts.push(rec);
+      if(i%15===0||i===total-1){ updateProgress(i/total,`Packing ${i+1} / ${total}`); await new Promise(r=>setTimeout(r,0)); }
+    }
+    if(App.cancel){ toast('Export cancelled'); return; }
+    files.push({name:'collection.json', data:JSON.stringify({ name:App.project.meta.name, id:App.project.meta.id,
+      description:App.project.meta.description, icon:App.project.meta.icon, banner:App.project.meta.banner,
+      website:App.project.meta.website, twitter:App.project.meta.twitter, discord:App.project.meta.discord,
+      format:App.project.nft.format, minting_tool:App.project.nft.mintingTool, total },null,2)});
+    files.push({name:'_manifest.json', data:JSON.stringify(manifest,null,2)});
+    files.push({name:'rarity.csv', data:buildCsv(rank)});
+    files.push({name:'README.txt', data:readmeText(total)});
+    updateProgress(0.98,'Compressing…');
+    download(buildZip(files), safeName(App.project.meta.name)+'_collection.zip');
+    showDoneModal(total);
+  } catch(err){
+    toast('Export failed: '+(err.message||err),'err');
+  } finally { hideProgress(); }
+};
+
+$('exportMetaBtn').onclick=async ()=>{
+  if(!App.generated.length)return; readExportForm(); ensureCollectionId();
+  if(!(await preExportChecks())) return;
+  App.cancel=false;
+  showProgress('Exporting metadata','Building JSON…');
+  try {
+    const total=App.generated.length, rank=computeRankMap(), files=[];
+    for(let i=0;i<total && !App.cancel;i++){ const it=App.generated[i], md=buildNftMetadata(it,total,rank[i]);
+      if(App.project.generation.includeSha && md.data){ md.data.sha256=await sha256Hex(await it.blob.arrayBuffer()); }
+      files.push({name:`metadata/${it.num}.json`, data:JSON.stringify(md,null,2)});
+      if(i%20===0){ updateProgress(i/total,`Building ${i+1} / ${total}`); await new Promise(r=>setTimeout(r,0)); } }
+    if(App.cancel){ toast('Export cancelled'); return; }
+    download(buildZip(files), safeName(App.project.meta.name)+'_metadata.zip'); toast('Metadata exported','ok');
+  } catch(err){ toast('Export failed: '+(err.message||err),'err'); }
+  finally { hideProgress(); }
+};
+
+function buildCsv(rank){
+  const layers=generatedLayers();
+  let totalPts=0; App.generated.forEach(it=>totalPts+=it.score.totalPoints);
+  const head=['number','name','rarity_rank','total_points','reward_pct','dna'].concat(layers.map(l=>l.name));
+  const esc=v=>{ v=String(v==null?'':v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  const rows=[head.join(',')];
+  App.generated.forEach((it,i)=>{
+    const byLayer={}; it.combo.forEach(c=>byLayer[c.layer.id]=c.trait.name);
+    const row=[it.num, nftName(it.num,App.generated.length), rank[i], it.score.totalPoints,
+      totalPts>0?(it.score.totalPoints/totalPts*100).toFixed(6):0, it.dna]
+      .concat(layers.map(l=>byLayer[l.id]||''));
+    rows.push(row.map(esc).join(','));
+  });
+  return rows.join('\n');
+}
+$('exportCsvBtn').onclick=()=>{ if(!App.generated.length)return; download(new Blob([buildCsv(computeRankMap())],{type:'text/csv'}), safeName(App.project.meta.name)+'_rarity.csv'); toast('CSV exported','ok'); };
+
+/* Post-export completion modal - a confidence-building "finish" for the flow */
+function showDoneModal(total){
+  $('doneSummary').textContent = `“${App.project.meta.name}” - ${total} token${total===1?'':'s'} downloaded as a ZIP.`;
+  $('doneDetails').innerHTML =
+    `<div class="srow"><span>Images</span><span class="v">${total} × .${ext()}</span></div>
+     <div class="srow"><span>Metadata</span><span class="v">${total} × .json (${App.project.nft.format})</span></div>
+     <div class="srow"><span>Also included</span><span class="v">rarity.csv · manifest · README</span></div>`;
+  $('doneOverlay').classList.add('show');
+}
+$('doneClose').onclick=()=>$('doneOverlay').classList.remove('show');
+$('doneSaveProj').onclick=()=>{ $('doneOverlay').classList.remove('show'); doSaveProject(); };
+
+function readmeText(total){
+  return `${App.project.meta.name||'NFT Collection'}
+Generated with FlipThisFoundry by Fiend Studios.
+
+Contents
+  images/      ${total} artwork files (.${ext()})
+  metadata/    ${total} metadata files (.json, ${App.project.nft.format})
+  collection.json   Collection-level metadata
+  rarity.csv        Rarity rank, points & traits per token
+  _manifest.json    Full generation manifest (DNA, points, rewards)
+
+Metadata standard: ${App.project.nft.format}
+Total supply: ${total}
+
+Tip: keep the token number consistent between the image and its metadata file when uploading to IPFS / your marketplace.`;
+}
+
+onEnter.export = ()=>{ syncExportForm(); refreshExportState(); };
+
+/* ------------------------------------------------------------------ *
+ * 12. HOME + PROJECT FILE OPS
+ * ------------------------------------------------------------------ */
+function renderHome(){
+  const layers=App.project.layers, traits=layers.reduce((s,l)=>s+l.traits.length,0);
+  const active=layers.filter(l=>l.enabled&&l.traits.length);
+  const combos=active.length?active.reduce((p,l)=>p*l.traits.length,1):0;
+  const stats=$('homeStats');
+  if(stats) stats.innerHTML=`
+    <div class="stat-card"><div class="v">${layers.length}</div><div class="l">Layers</div></div>
+    <div class="stat-card"><div class="v">${traits}</div><div class="l">Traits</div></div>
+    <div class="stat-card"><div class="v">${combos.toLocaleString()}</div><div class="l">Max combos</div></div>
+    <div class="stat-card"><div class="v">${App.generated.length}</div><div class="l">Generated</div></div>`;
+  if($('homeProjName') && document.activeElement!==$('homeProjName')) $('homeProjName').value=App.project.meta.name||'';
+}
+function bindName(inputId){ const i=$(inputId); if(!i)return; i.addEventListener('input',()=>{ App.project.meta.name=i.value; if($('collName')&&$('collName')!==i)$('collName').value=i.value; if($('homeProjName')&&$('homeProjName')!==i)$('homeProjName').value=i.value; markDirty(); }); }
+bindName('homeProjName'); bindName('collName');
+$('homeStartBtn').onclick=()=>{ if($('homeProjName').value.trim()){ App.project.meta.name=$('homeProjName').value.trim(); markDirty(); } go('studio'); };
+onEnter.home = renderHome;
+
+function projectHasWork(){ return App.project.layers.length>0 || App.generated.length>0; }
+$('newProjBtn').onclick=async ()=>{
+  if(projectHasWork() && !(await confirmDialog('Start a new project?','Your current project is autosaved in this browser but will be replaced. Save a .ftf file first if you want a backup.','New project'))) return;
+  App.generated.forEach(it=>{ if(it.url) URL.revokeObjectURL(it.url); });
+  App.project=defaultProject(); App.generated=[]; App.previewCombo=null; App.previewIndex=0;
+  autosaveFailed=false;
+  if(typeof App.resetStudio==='function') App.resetStudio();
+  if(typeof App.resetRecolor==='function') App.resetRecolor();
+  syncAllFromState(); persistLocal(); refreshGenerateState(); refreshExportState(); go('home');
+  toast('New project started','ok');
+};
+
+function doSaveProject(){
+  readExportForm(); readGenerateForm();
+  const blob=new Blob([JSON.stringify(serializeProject(),null,2)],{type:'application/json'});
+  download(blob, safeName(App.project.meta.name)+'.ftf');
+  persistLocal(); toast('Project saved','ok');
+}
+$('saveProjBtn').onclick=doSaveProject;
+$('exportProjBtn') && ($('exportProjBtn').onclick=doSaveProject);
+
+async function openProjectPicker(){
+  if(projectHasWork() && !(await confirmDialog('Open a different project?','This replaces your current project. It stays autosaved in this browser, but save a .ftf file first if you want a backup.','Open project'))) return;
+  $('projFileInput').click();
+}
+$('importProjBtn').onclick=openProjectPicker;
+$('importProjBtn2') && ($('importProjBtn2').onclick=openProjectPicker);
+$('projFileInput').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  try{
+    const obj=JSON.parse(await f.text());
+    if(!obj || !obj.layers){ toast('Not a valid FlipThisFoundry project','err'); return; }
+    showProgress('Opening project','Decoding trait images…');
+    await loadProjectData(obj);
+    autosaveFailed=false; persistLocal(); refreshGenerateState(); refreshExportState();
+    hideProgress(); go('home'); toast('Project loaded','ok');
+  }catch(err){ hideProgress(); toast('Could not open project: '+err.message,'err'); }
+};
+
+/* ------------------------------------------------------------------ *
+ * 13. INIT
+ * ------------------------------------------------------------------ */
+(async function init(){
+  associateLabels(); applyA11y();
+  try{ const pal=localStorage.getItem(LS_PAL); if(pal) App.customPalette=JSON.parse(pal)||[]; }catch(e){}
+  const saved=restoreLocal();
+  if(saved && saved.layers){
+    try{ await loadProjectData(saved); }catch(e){ App.project=defaultProject(); syncAllFromState(); }
+  } else {
+    syncAllFromState();
+  }
+  setSaveState('saved'); App.dirty=false;
+  refreshGenerateState(); refreshExportState();
+  if(!location.hash) location.hash='#/home';
+  renderRoute();
+})();
+
+</script>
+</body>
+</html>
