@@ -5,22 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FlipThisFoundry - NFT Collection Studio by Fiend Studios</title>
 <meta name="description" content="FlipThisFoundry by Fiend Studios - draw, recolor, compose and generate complete NFT collections in one offline studio.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120b1e'/%3E%3Cpath d='M16 5l9 5v12l-9 5-9-5V10z' fill='none' stroke='%23ff2e73' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 12l5 3-5 3-5-3z' fill='%23ff2e73'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070b14'/%3E%3Cpath d='M16 5l9 5v12l-9 5-9-5V10z' fill='none' stroke='%23cdd8e8' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 12l5 3-5 3-5-3z' fill='%233a86ff'/%3E%3C/svg%3E">
 <style>
 /* ============================================================
    FlipThisFoundry - Fiend Studios design system
    ============================================================ */
 :root{
-  --bg:#0b0710; --bg-2:#120b1e; --panel:#160e26; --panel-2:#1d1436;
-  --raised:#241844; --border:#2c2048; --border-2:#3d2c63;
-  --text:#efeaf7; --dim:#c1b8da; --mute:#9a8fbf;
-  --primary:#ff2e73; --primary-2:#ff5c94; --primary-d:#cc1f5a;
-  --accent:#8b5cff; --cyan:#25d7ee; --gold:#ffc24b;
-  --success:#2ecc71; --danger:#ef4d5a; --warn:#f5a623;
-  --r:14px; --r-sm:9px; --r-xs:6px;
-  --shadow:0 18px 50px rgba(0,0,0,.55);
-  --shadow-sm:0 6px 20px rgba(0,0,0,.4);
-  --grad:linear-gradient(135deg,var(--primary),var(--accent));
+  /* Base: black + blue-black */
+  --bg:#04060b; --bg-2:#080c15; --panel:#0c1120; --panel-2:#121a2b;
+  --raised:#1a2438; --border:#28344c; --border-2:#3c4c69;
+  --text:#eef3fb; --dim:#bccadf; --mute:#8f9db6;
+  /* Blue ramp (five hues) */
+  --blue-1:#0e2a5e; --blue-2:#1c4fd6; --blue-3:#2f7bff; --blue-4:#3aa0ff; --blue-5:#22d3ee;
+  --primary:#2f7bff; --primary-2:#6fb4ff; --primary-d:#1c4fd6;
+  --accent:#3aa0ff; --cyan:#22d3ee; --gold:#8fd4ff;
+  --success:#2fd4e6; --danger:#f0576b; --warn:#e0a94a;
+  /* Chrome / silver */
+  --chrome-hi:#ffffff; --chrome-1:#e7eef8; --chrome-2:#b6c2d4; --chrome-3:#8593a8; --chrome-d:#39445a;
+  --steel:#2b3a55;
+  --r:13px; --r-sm:9px; --r-xs:6px;
+  --shadow:0 20px 55px rgba(0,0,0,.6);
+  --shadow-sm:0 8px 22px rgba(0,0,0,.5);
+  /* Finishes */
+  --grad:linear-gradient(180deg,#ffffff 0%,#d0e0f4 28%,#8ea6c4 52%,#e8eefb 74%,#a9bcd8 100%); /* polished chrome text */
+  --grad-blue:linear-gradient(180deg,#7fb6ff 0%,#3f86ff 46%,#2568ee 54%,#4f97ff 100%);        /* blue chrome */
+  --grad-steel:linear-gradient(180deg,#3a465c 0%,#212a3a 48%,#171f2c 52%,#2a3547 100%);        /* dark brushed metal */
+  --grad-aqua:linear-gradient(180deg,#8ff4ff 0%,#28c9e6 46%,#12a9d0 54%,#45d6ee 100%);         /* aqua chrome */
+  --grad-chrome:linear-gradient(180deg,#f4f8fd 0%,#cbd6e5 20%,#9aa8bd 50%,#c4cfdd 80%,#eef3fa 100%); /* silver bar */
   --font:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
   --mono:'Consolas','SF Mono',Menlo,monospace;
 }
@@ -29,9 +40,10 @@ html,body{height:100%}
 body{
   font-family:var(--font); color:var(--text);
   background:
-    radial-gradient(1100px 600px at 12% -8%, #241041 0%, transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, #12213f 0%, transparent 50%),
-    var(--bg);
+    radial-gradient(1200px 680px at 14% -12%, #123c7e 0%, transparent 55%),
+    radial-gradient(1000px 560px at 100% -6%, #0b2352 0%, transparent 52%),
+    radial-gradient(1200px 760px at 50% 122%, #0a1c3e 0%, transparent 60%),
+    linear-gradient(180deg,#05070d 0%,#04060b 100%);
   display:flex; flex-direction:column; height:100vh; overflow:hidden;
 }
 button{font-family:inherit}
@@ -84,7 +96,7 @@ button{font-family:inherit}
 .btn:active:not(:disabled){transform:translateY(1px)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn-primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(255,46,115,.28)}
+.btn-primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(47,123,255,.28)}
 .btn-primary:hover:not(:disabled){filter:brightness(1.08);background:var(--grad)}
 .btn-ghost{background:transparent;border-color:var(--border)}
 .btn-ghost:hover:not(:disabled){background:var(--panel-2)}
@@ -121,7 +133,7 @@ input[type=text],input[type=number],textarea,select{
   width:100%;padding:9px 11px;border:1px solid var(--border-2);border-radius:var(--r-xs);
   background:#0d0818;color:var(--text);font-size:13px;font-family:inherit;transition:.15s;
 }
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(255,46,115,.14)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,123,255,.14)}
 textarea{resize:vertical;min-height:58px;line-height:1.45}
 select{cursor:pointer}
 .row{margin-bottom:11px}
@@ -153,7 +165,7 @@ input[type=range]{accent-color:var(--primary);cursor:pointer}
 /* ---------- Home ---------- */
 .home-wrap{max-width:1120px;margin:0 auto;padding:34px 26px 60px}
 .hero{display:flex;align-items:center;gap:28px;margin-bottom:30px;flex-wrap:wrap}
-.hero .mark{width:96px;height:96px;flex-shrink:0;filter:drop-shadow(0 8px 24px rgba(255,46,115,.35))}
+.hero .mark{width:96px;height:96px;flex-shrink:0;filter:drop-shadow(0 8px 24px rgba(47,123,255,.35))}
 .hero h1{font-size:34px;font-weight:900;letter-spacing:-.5px;line-height:1.05}
 .hero h1 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--dim);font-size:15px;margin-top:8px;max-width:640px;line-height:1.55}
@@ -170,10 +182,10 @@ input[type=range]{accent-color:var(--primary);cursor:pointer}
 .tool-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .tool-btn{aspect-ratio:1;border:1px solid var(--border-2);background:var(--panel-2);color:var(--dim);border-radius:var(--r-xs);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:.12s}
 .tool-btn:hover{border-color:var(--accent);color:var(--text)}
-.tool-btn.active{border-color:var(--primary);background:rgba(255,46,115,.14);color:var(--primary-2)}
+.tool-btn.active{border-color:var(--primary);background:rgba(47,123,255,.14);color:var(--primary-2)}
 .size-row{display:flex;gap:5px;margin-top:8px}
 .size-btn{width:32px;height:32px;border:1px solid var(--border-2);background:var(--panel-2);color:var(--dim);border-radius:var(--r-xs);cursor:pointer;font-size:12px;font-weight:700}
-.size-btn.active{border-color:var(--primary);color:var(--primary-2);background:rgba(255,46,115,.12)}
+.size-btn.active{border-color:var(--primary);color:var(--primary-2);background:rgba(47,123,255,.12)}
 #colorDisplay{display:flex;align-items:center;gap:9px;margin-bottom:10px}
 #currentColor{width:42px;height:42px;border:2px solid var(--border-2);border-radius:var(--r-xs);cursor:pointer;flex-shrink:0}
 .palette{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
@@ -193,11 +205,11 @@ input[type=range]{accent-color:var(--primary);cursor:pointer}
 .shape-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .shape-btn{aspect-ratio:1;border:1px solid var(--border-2);background:var(--panel-2);color:var(--dim);border-radius:var(--r-xs);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:.12s}
 .shape-btn:hover{border-color:var(--accent);color:var(--text)}
-.shape-btn.active{border-color:var(--primary);background:rgba(255,46,115,.14);color:var(--primary-2)}
+.shape-btn.active{border-color:var(--primary);background:rgba(47,123,255,.14);color:var(--primary-2)}
 .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
 .emoji-btn{aspect-ratio:1;border:1px solid transparent;background:var(--panel-2);border-radius:5px;cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center}
 .emoji-btn:hover{border-color:var(--accent)}
-.emoji-btn.active{border-color:var(--primary);background:rgba(255,46,115,.14)}
+.emoji-btn.active{border-color:var(--primary);background:rgba(47,123,255,.14)}
 #studioTextEditor{position:absolute;display:none;background:transparent;border:1px dashed var(--primary);color:#000;padding:0;margin:0;resize:none;overflow:hidden;white-space:pre;line-height:1.15;outline:none;z-index:5;box-shadow:0 0 0 2000px rgba(0,0,0,.04)}
 .tool-btn{font-size:15px}
 
@@ -219,7 +231,7 @@ input[type=color]{width:100%;height:40px;border:1px solid var(--border-2);border
 .layers-list{display:flex;flex-direction:column;gap:7px}
 .layer-card{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;transition:.15s}
 .layer-card.dragging{opacity:.4}
-.layer-card.drop-hi{border-color:var(--primary);box-shadow:0 0 0 2px rgba(255,46,115,.3)}
+.layer-card.drop-hi{border-color:var(--primary);box-shadow:0 0 0 2px rgba(47,123,255,.3)}
 .layer-head{display:flex;align-items:center;gap:8px;padding:9px 10px;user-select:none}
 .drag-h{color:var(--mute);cursor:grab;font-size:13px;letter-spacing:-2px}
 .layer-name-in{flex:1;background:transparent;border:none;color:var(--text);font-size:13px;font-weight:600;padding:3px 5px;border-radius:4px}
@@ -311,7 +323,7 @@ input[type=color]{width:100%;height:40px;border:1px solid var(--border-2);border
 .seg{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;margin:4px 0}
 .seg-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border-2);border-radius:var(--r-sm);cursor:pointer;transition:.12s}
 .seg-opt:hover{border-color:var(--accent);background:var(--panel-2)}
-.seg-opt.sel{border-color:var(--primary);background:rgba(255,46,115,.1)}
+.seg-opt.sel{border-color:var(--primary);background:rgba(47,123,255,.1)}
 .seg-opt .nm{flex:1;font-weight:600;font-size:13px}
 .seg-opt .ct{font-size:11px;color:var(--mute)}
 .badge-new{font-size:10px;background:var(--grad);color:#fff;padding:1px 7px;border-radius:10px;font-weight:700}
@@ -349,6 +361,65 @@ a:focus-visible,[role="button"]:focus-visible,.navlink:focus-visible,.tool-btn:f
   .appbar-right .lbl2{display:none}
 }
 .hidden{display:none!important}
+
+/* ==================================================================
+   Polished chrome / black / silver / blue finish
+   ================================================================== */
+.brand .name b, .hero h1 b, .stat-card .v, .pipe-step .t{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.brand .name{text-shadow:0 1px 1px rgba(0,0,0,.6)}
+.brand .by{color:var(--chrome-3);letter-spacing:2.4px}
+
+#appbar{background:linear-gradient(180deg,rgba(12,17,32,.94),rgba(6,9,17,.94));border-bottom:1px solid var(--border);box-shadow:0 1px 0 rgba(150,180,225,.12),0 12px 32px rgba(0,0,0,.55)}
+#footbar{background:linear-gradient(180deg,rgba(10,14,26,.94),rgba(5,8,15,.95));border-top:1px solid var(--border);box-shadow:0 -1px 0 rgba(150,180,225,.09)}
+
+.col.side{background:linear-gradient(180deg,#080c15,#05080f);border-color:var(--border)}
+.col.stage{background:radial-gradient(900px 520px at 50% -12%, #0b1e42 0%, transparent 62%), #05070d}
+.panel,.stat-card,.statbox,.preview-box,.preview-meta{background:linear-gradient(180deg,#0f1626 0%,#0a0f1b 100%);border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(155,185,230,.08),0 12px 28px rgba(0,0,0,.42)}
+.panel h3{color:var(--primary-2)}
+#studioStage,.canvas-hall,#studioHall{background:radial-gradient(800px 480px at 50% -10%, #0a1a3a 0%, transparent 60%), #05070d}
+
+/* Buttons: brushed dark chrome */
+.btn{background:var(--grad-steel);border:1px solid #46577a;color:#e9eff8;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.5),0 2px 7px rgba(0,0,0,.45);text-shadow:0 1px 1px rgba(0,0,0,.55)}
+.btn:hover:not(:disabled){background:linear-gradient(180deg,#46577a 0%,#232d40 100%);border-color:#5f80b8;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 0 1px rgba(58,160,255,.28),0 3px 11px rgba(0,0,0,.5)}
+.btn:active:not(:disabled){box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
+.btn-ghost{background:linear-gradient(180deg,rgba(30,42,64,.5),rgba(14,20,32,.5));border-color:var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.btn-ghost:hover:not(:disabled){background:linear-gradient(180deg,rgba(42,58,88,.6),rgba(20,28,44,.6));border-color:var(--border-2);color:#fff}
+.btn-primary{background:var(--grad-blue);border:1px solid #2f6bff;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 3px rgba(0,20,60,.5),0 3px 14px rgba(47,123,255,.5);text-shadow:0 1px 1px rgba(0,18,55,.55)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.08);background:var(--grad-blue);box-shadow:inset 0 1px 0 rgba(255,255,255,.62),0 4px 20px rgba(47,123,255,.6)}
+.btn-success{background:var(--grad-aqua);border:1px solid #22a9d0;color:#032027;box-shadow:inset 0 1px 0 rgba(255,255,255,.62),0 3px 15px rgba(34,199,232,.45);text-shadow:0 1px 0 rgba(255,255,255,.3);font-weight:700}
+.btn-success:hover:not(:disabled){filter:brightness(1.06);background:var(--grad-aqua)}
+.btn-danger{background:linear-gradient(180deg,#291620,#180d13);border-color:#5a2530;color:#ff9aa6}
+.btn-danger:hover:not(:disabled){background:linear-gradient(180deg,#3a1620,#26121a);border-color:var(--danger)}
+
+/* Inputs: inset metal wells */
+input[type=text],input[type=number],textarea,select{background:linear-gradient(180deg,#070c15,#0b111d);border:1px solid #2a3a55;box-shadow:inset 0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(0,0,0,.3);color:var(--text)}
+input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,123,255,.28),inset 0 2px 5px rgba(0,0,0,.5)}
+input[type=color]{background:#0b111d;border:1px solid #2a3a55;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+#currentColor{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.5);border-color:#46577a}
+
+/* Nav / tabs / tool chips */
+.stepnum{background:linear-gradient(180deg,#2a3a55,#1a2436);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.navlink:hover{background:linear-gradient(180deg,rgba(34,48,76,.55),rgba(18,26,42,.55))}
+.navlink.active{background:linear-gradient(180deg,#16233c,#0e1626);border-color:#3a5c9a;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 15px rgba(47,123,255,.28)}
+.navlink.active .stepnum{background:var(--grad-blue);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.navlink .opt{color:var(--cyan);border-color:#2c4a6a}
+.tab.active{background:var(--grad-steel);color:var(--primary-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.tool-btn,.shape-btn,.size-btn,.emoji-btn{background:linear-gradient(180deg,#1a2336,#121a29)}
+.tool-btn.active,.shape-btn.active,.size-btn.active,.emoji-btn.active{border-color:#3a6bd0;background:linear-gradient(180deg,rgba(47,123,255,.24),rgba(47,123,255,.06));color:#cfe2ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 11px rgba(47,123,255,.28)}
+.pill{background:linear-gradient(180deg,#1a2440,#111a2c);border:1px solid var(--border-2);color:var(--dim);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.pill.on{background:linear-gradient(180deg,rgba(47,212,230,.18),rgba(47,212,230,.05));border-color:var(--success);color:#9fe9f2}
+
+/* Pipeline cards + progress + surfaces */
+.pipe-step{background:linear-gradient(180deg,#0f1626,#0a0f1b);border:1px solid var(--border)}
+.pipe-step:hover{border-color:var(--primary);box-shadow:0 12px 28px rgba(0,0,0,.5),0 0 0 1px rgba(47,123,255,.22)}
+.pipe-step::after,.progress-fill,.distrow .bar span{background:var(--grad-blue)}
+.gcell:hover{border-color:var(--primary)}
+.seg-opt.sel{border-color:var(--primary);background:linear-gradient(180deg,rgba(47,123,255,.16),rgba(47,123,255,.05))}
+#toast{background:linear-gradient(180deg,#141c2e,#0c1220);border:1px solid var(--border-2);box-shadow:var(--shadow)}
+.modal{background:linear-gradient(180deg,#111827,#0b111d);border:1px solid var(--border-2);box-shadow:var(--shadow)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3a4a67,#26324a);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--primary-d)}
+#saveState .dot{box-shadow:0 0 9px var(--success)}
 </style>
 </head>
 <body>
@@ -356,7 +427,7 @@ a:focus-visible,[role="button"]:focus-visible,.navlink:focus-visible,.tool-btn:f
 <!-- ============ APP BAR ============ -->
 <header id="appbar">
   <div class="brand" onclick="location.hash='#/home'">
-    <svg class="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1a1030"/><path d="M16 4l10.4 6v12L16 28 5.6 22V10z" fill="none" stroke="url(#g)" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 11l6 3.5-6 3.5-6-3.5z" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#ff2e73"/><stop offset="1" stop-color="#8b5cff"/></linearGradient></defs></svg>
+    <svg class="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0a0f1a" stroke="#2a3a55"/><path d="M16 4l10.4 6v12L16 28 5.6 22V10z" fill="none" stroke="url(#lc)" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 11l6 3.5-6 3.5-6-3.5z" fill="url(#lb)"/><defs><linearGradient id="lc" x1="0" y1="0" x2="0" y2="32"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#8ea6c4"/><stop offset="1" stop-color="#e6eefb"/></linearGradient><linearGradient id="lb" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6fb4ff"/><stop offset="1" stop-color="#1c4fd6"/></linearGradient></defs></svg>
     <div class="txt">
       <div class="name">FlipThis<b>Foundry</b></div>
       <div class="by">by Fiend Studios</div>
@@ -384,7 +455,7 @@ a:focus-visible,[role="button"]:focus-visible,.navlink:focus-visible,.tool-btn:f
   <section class="view" id="view-home">
     <div class="home-wrap">
       <div class="hero">
-        <svg class="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1a1030"/><path d="M16 4l10.4 6v12L16 28 5.6 22V10z" fill="none" stroke="url(#g2)" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 11l6 3.5-6 3.5-6-3.5z" fill="url(#g2)"/><defs><linearGradient id="g2" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#ff2e73"/><stop offset="1" stop-color="#8b5cff"/></linearGradient></defs></svg>
+        <svg class="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0a0f1a" stroke="#2a3a55"/><path d="M16 4l10.4 6v12L16 28 5.6 22V10z" fill="none" stroke="url(#mc)" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 11l6 3.5-6 3.5-6-3.5z" fill="url(#mb)"/><defs><linearGradient id="mc" x1="0" y1="0" x2="0" y2="32"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#8ea6c4"/><stop offset="1" stop-color="#e6eefb"/></linearGradient><linearGradient id="mb" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#6fb4ff"/><stop offset="1" stop-color="#1c4fd6"/></linearGradient></defs></svg>
         <div>
           <h1>Forge a full <b>NFT collection</b><br>- start to mint-ready.</h1>
           <p>FlipThisFoundry is an all-in-one studio: draw pixel-art traits, spin off recolored variants, compose weighted layers, then generate and export a complete, metadata-rich collection. Runs entirely in your browser - nothing is uploaded.</p>
@@ -487,7 +558,7 @@ a:focus-visible,[role="button"]:focus-visible,.navlink:focus-visible,.tool-btn:f
             <button class="shape-btn" data-shape="lightning" title="Lightning">⚡</button>
           </div>
           <label class="check" style="margin-top:10px"><input type="checkbox" id="shapeFill" checked> Fill</label>
-          <div class="row" style="margin-top:6px"><label class="fld">Fill color</label><input type="color" id="shapeFillColor" value="#ff2e73"></div>
+          <div class="row" style="margin-top:6px"><label class="fld">Fill color</label><input type="color" id="shapeFillColor" value="#2f7bff"></div>
           <label class="check" style="margin-top:4px"><input type="checkbox" id="shapeStroke" checked> Outline</label>
           <div class="row" style="margin-top:6px"><label class="fld">Outline color</label><input type="color" id="shapeStrokeColor" value="#0b0710"></div>
           <div class="row"><label class="fld">Outline width <b id="shapeWidthVal" style="color:var(--primary-2)">4</b></label><input type="range" id="shapeWidth" min="1" max="80" value="4"></div>
@@ -545,10 +616,10 @@ a:focus-visible,[role="button"]:focus-visible,.navlink:focus-visible,.tool-btn:f
         <div class="panel">
           <h3>🎨 Color</h3>
           <div id="colorDisplay">
-            <div id="currentColor" style="background:#ff2e73"></div>
+            <div id="currentColor" style="background:#2f7bff"></div>
             <div style="flex:1">
-              <input type="text" id="colorHex" value="#ff2e73" style="font-family:var(--mono)">
-              <input type="color" id="colorPicker" value="#ff2e73" class="hidden">
+              <input type="text" id="colorHex" value="#2f7bff" style="font-family:var(--mono)">
+              <input type="color" id="colorPicker" value="#2f7bff" class="hidden">
             </div>
           </div>
           <div class="palette" id="palette"></div>
@@ -1445,7 +1516,7 @@ function syncAllFromState(){
   let zoom=1, pan={x:0,y:0};
 
   // ---- tool state ----
-  let tool='marker', color='#ff2e73';
+  let tool='marker', color='#2f7bff';
   let brushSize=14, brushOpacity=1;
   let mirrorX=false, mirrorY=false;
   let shape='line', fillTol=24;
@@ -1471,9 +1542,9 @@ function syncAllFromState(){
   function afterEdit(){ syncSizeUI(); fitIfNeeded(); render(); updatePreview(); scheduleScratch(); }
 
   // ---- palettes / color ----
-  const PALETTE=['#000000','#3a3a3a','#7a7a7a','#c8c8c8','#ffffff','#7a3b1a','#c0392b','#ff2e73',
-    '#ff5c94','#ff8866','#ffaa00','#ffc24b','#ffff66','#a3e635','#2ecc71','#00d18f',
-    '#00c2c7','#25d7ee','#3d6bff','#5b7cfa','#8b5cff','#b060ff','#e14bff','#ff4fd8',
+  const PALETTE=['#000000','#3a3a3a','#7a7a7a','#c8c8c8','#ffffff','#7a3b1a','#c0392b','#2f7bff',
+    '#6fb4ff','#ff8866','#ffaa00','#ffc24b','#ffff66','#a3e635','#2ecc71','#00d18f',
+    '#00c2c7','#25d7ee','#3d6bff','#5b7cfa','#38bdf8','#b060ff','#e14bff','#ff4fd8',
     '#5a3921','#2f6b2f','#0e4a6b','#1a1a3a','#0b0710','#7c4dff','#f5a623','#c0392b'];
   function buildPalette(){
     const box=$('palette'); box.innerHTML='';
@@ -1559,7 +1630,7 @@ function syncAllFromState(){
     // frame
     vctx.strokeStyle='rgba(255,255,255,.14)'; vctx.lineWidth=1; vctx.strokeRect(ox+.5,oy+.5,aw,ah);
     // magic selection rect
-    if(gesture&&gesture.type==='magic'){ const a=artToScreen(gesture.x0,gesture.y0), b=artToScreen(gesture.x1,gesture.y1); vctx.strokeStyle='#ff2e73'; vctx.setLineDash([6,4]); vctx.lineWidth=1.5; vctx.strokeRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y)); vctx.setLineDash([]); }
+    if(gesture&&gesture.type==='magic'){ const a=artToScreen(gesture.x0,gesture.y0), b=artToScreen(gesture.x1,gesture.y1); vctx.strokeStyle='#2f7bff'; vctx.setLineDash([6,4]); vctx.lineWidth=1.5; vctx.strokeRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y)); vctx.setLineDash([]); }
     if(floatObj) drawFloat();
   }
   function artToScreen(x,y){ return { x:pan.x+x*zoom, y:pan.y+y*zoom }; }
@@ -1567,8 +1638,8 @@ function syncAllFromState(){
     const cx=pan.x+floatObj.cx*zoom, cy=pan.y+floatObj.cy*zoom, w=floatObj.w*zoom, h=floatObj.h*zoom;
     vctx.save(); vctx.translate(cx,cy); vctx.rotate(floatObj.rot); vctx.imageSmoothingEnabled=true;
     vctx.drawImage(floatObj.canvas,-w/2,-h/2,w,h);
-    vctx.strokeStyle='#ff2e73'; vctx.lineWidth=1.5; vctx.setLineDash([5,4]); vctx.strokeRect(-w/2,-h/2,w,h); vctx.setLineDash([]);
-    vctx.fillStyle='#fff'; vctx.strokeStyle='#ff2e73'; const hs=5;
+    vctx.strokeStyle='#2f7bff'; vctx.lineWidth=1.5; vctx.setLineDash([5,4]); vctx.strokeRect(-w/2,-h/2,w,h); vctx.setLineDash([]);
+    vctx.fillStyle='#fff'; vctx.strokeStyle='#2f7bff'; const hs=5;
     [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].forEach(c=>{ vctx.fillRect(c[0]-hs,c[1]-hs,hs*2,hs*2); vctx.strokeRect(c[0]-hs,c[1]-hs,hs*2,hs*2); });
     vctx.beginPath(); vctx.moveTo(0,-h/2); vctx.lineTo(0,-h/2-26); vctx.stroke();
     vctx.beginPath(); vctx.arc(0,-h/2-26,6,0,7); vctx.fill(); vctx.stroke();
@@ -1832,7 +1903,7 @@ function syncAllFromState(){
   // ---- init / reset ----
   let inited=false;
   onEnter.studio=async ()=>{
-    if(!inited){ inited=true; buildPalette(); buildEmoji(); setColor('#ff2e73'); await restoreScratch(); selectTool('marker'); resizeView(); fitZoom(); updatePreview(); refreshUndoBtns(); }
+    if(!inited){ inited=true; buildPalette(); buildEmoji(); setColor('#2f7bff'); await restoreScratch(); selectTool('marker'); resizeView(); fitZoom(); updatePreview(); refreshUndoBtns(); }
     else { renderCustom(); resizeView(); render(); updatePreview(); }
   };
   App.resetStudio=()=>{
