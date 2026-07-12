@@ -420,6 +420,19 @@ input[type=color]{background:#0b111d;border:1px solid #2a3a55;box-shadow:inset 0
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3a4a67,#26324a);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:var(--primary-d)}
 #saveState .dot{box-shadow:0 0 9px var(--success)}
+
+/* Layers navigation clarity */
+.layer-head{cursor:pointer}
+.layer-card{transition:border-color .15s, box-shadow .15s}
+.layer-card.open{border-color:var(--primary);box-shadow:0 0 0 1px rgba(47,123,255,.3),0 8px 22px rgba(0,0,0,.4)}
+.layer-card.open .layer-head{background:linear-gradient(180deg,rgba(47,123,255,.12),transparent)}
+.tcount{white-space:nowrap}
+.layer-thumbs{display:flex;gap:3px;padding:2px 10px 8px 30px;align-items:center;overflow:hidden}
+.layer-thumbs img{width:24px;height:24px;object-fit:contain;border-radius:4px;background:repeating-conic-gradient(#171021 0% 25%,#221733 0% 50%) 0/8px 8px;border:1px solid var(--border);flex:0 0 auto}
+.layer-thumbs .more{font-size:10px;color:var(--mute);margin-left:2px}
+.layer-thumbs .none{font-size:11px;color:var(--mute);font-style:italic}
+.layer-empty-actions{display:flex;gap:8px;margin-top:8px}
+.layer-count-hint{font-size:11px;color:var(--mute);margin-left:auto;padding-right:6px}
 </style>
 </head>
 <body>
@@ -790,9 +803,9 @@ input[type=color]{background:#0b111d;border:1px solid #2a3a55;box-shadow:inset 0
           <h3>📁 Add traits</h3>
           <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden">
           <input type="file" id="layerImgInput" accept="image/*" multiple class="hidden">
-          <button class="btn btn-primary btn-block" id="importFolderBtn" style="margin-bottom:8px">Import trait folder</button>
-          <button class="btn btn-block" id="addLayerBtn" style="margin-bottom:8px">＋ New empty layer</button>
-          <div class="help">A trait folder holds one sub-folder per layer (e.g. <code>/Background</code>, <code>/Body</code>, <code>/Eyes</code>). Filenames like <code>Blue#30.png</code> set rarity weight. You can also draw traits in the Studio.</div>
+          <button class="btn btn-primary btn-block" id="addLayerBtn" style="margin-bottom:8px">＋ Add a layer</button>
+          <button class="btn btn-block" id="importFolderBtn" style="margin-bottom:8px">📁 Import trait folder</button>
+          <div class="help">A layer is a trait category, like <b>Background</b>, <b>Body</b>, or <b>Eyes</b>. Each layer holds the trait options, and every NFT picks one from each layer. Add a layer, then add images to it or draw a trait in the Studio. A trait folder (one sub-folder per layer, files like <code>Blue#30.png</code>) imports them all at once.</div>
         </div>
         <div class="panel" id="statsPanel">
           <h3>📊 Statistics</h3>
@@ -802,13 +815,16 @@ input[type=color]{background:#0b111d;border:1px solid #2a3a55;box-shadow:inset 0
 
       <div class="col stage" style="align-items:stretch;padding:16px;background:var(--bg)">
         <div class="panel" style="flex:1;display:flex;flex-direction:column">
-          <h3>🗂️ Layers <span class="hint">drag ⋮⋮ to reorder - top = back, bottom = front</span></h3>
+          <h3>🗂️ Your layers <span class="hint">click a layer to open it - drag ⋮⋮ or use ▲▼ to reorder (top renders at the back)</span></h3>
           <div class="layers-list" id="layersList" style="flex:1"></div>
           <div class="empty hidden" id="layersEmpty">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
             <h4>No layers yet</h4>
-            <p>Import a trait folder, add an empty layer, or draw a trait in the Studio and send it here.</p>
-            <button class="btn btn-primary" id="layersEmptyImport">Import trait folder</button>
+            <p>Layers are your trait categories. Add your first one to get started, or import a folder of traits.</p>
+            <div class="inline" style="justify-content:center;gap:9px">
+              <button class="btn btn-primary" id="layersEmptyAdd">＋ Add a layer</button>
+              <button class="btn" id="layersEmptyImport">📁 Import folder</button>
+            </div>
           </div>
         </div>
       </div>
@@ -2158,10 +2174,17 @@ function parseFilename(name){
 $('importFolderBtn').onclick=()=>$('folderInput').click();
 $('layersEmptyImport').onclick=()=>$('folderInput').click();
 $('homeImportLayers') && ($('homeImportLayers').onclick=()=>{ go('layers'); setTimeout(()=>$('folderInput').click(),50); });
-$('addLayerBtn').onclick=async ()=>{
-  const name=await promptText('New layer','Layer name (e.g. Background, Eyes)','Layer '+(App.project.layers.length+1));
-  if(name){ createLayer(name.trim()); markDirty(); updateStats(); refreshGenerateState(); }
-};
+function addLayerInstant(){
+  // instant, no modal: create, open it, focus its name for a quick rename
+  const layer=createLayer('Layer '+(App.project.layers.length+1));
+  App.project.layers.forEach(l=>l.expanded=false); layer.expanded=true;
+  markDirty(); renderLayers(); updateStats(); refreshGenerateState();
+  const card=$('layersList').lastElementChild;
+  if(card){ card.scrollIntoView({behavior:'smooth',block:'nearest'}); const inp=el('.layer-name-in',card); if(inp){ inp.focus(); inp.select(); } }
+  toast('Layer added. Rename it, then add traits.','ok');
+}
+$('addLayerBtn').onclick=addLayerInstant;
+$('layersEmptyAdd') && ($('layersEmptyAdd').onclick=addLayerInstant);
 
 $('folderInput').onchange=async e=>{
   const files=Array.from(e.target.files); e.target.value='';
@@ -2208,21 +2231,27 @@ function renderLayers(){
     card.className='layer-card'+(layer.expanded?' open':'');
     card.draggable=true; card.dataset.idx=idx;
     const last=App.project.layers.length-1;
+    const thumbs = layer.traits.length
+      ? layer.traits.slice(0,10).map(t=>`<img src="${t.dataUrl}" title="${escapeHtml(t.name)}">`).join('') + (layer.traits.length>10?`<span class="more">+${layer.traits.length-10} more</span>`:'')
+      : `<span class="none">Empty layer, click ＋ to add traits</span>`;
     card.innerHTML=`
       <div class="layer-head">
         <span class="drag-h" title="Drag to reorder">⋮⋮</span>
-        <input class="layer-name-in" value="${escapeHtml(layer.traitType)}" title="Trait type (metadata label)">
-        <span class="tcount">${layer.traits.length}</span>
-        <button class="iconbtn mvup" title="Move up (renders further back)" ${idx===0?'disabled':''}>▲</button>
-        <button class="iconbtn mvdn" title="Move down (renders further front)" ${idx===last?'disabled':''}>▼</button>
-        <button class="iconbtn addt" title="Add image">＋</button>
-        <button class="iconbtn ${layer.enabled?'':'off'} vis" title="Toggle in generation">${layer.enabled?'👁':'🚫'}</button>
-        <button class="iconbtn exp" title="Expand">${layer.expanded?'▾':'▸'}</button>
+        <input class="layer-name-in" value="${escapeHtml(layer.traitType)}" title="Layer name (used as the metadata trait type)">
+        <span class="tcount" title="Traits in this layer">${layer.traits.length}</span>
+        <button class="iconbtn mvup" title="Move up" ${idx===0?'disabled':''}>▲</button>
+        <button class="iconbtn mvdn" title="Move down" ${idx===last?'disabled':''}>▼</button>
+        <button class="iconbtn addt" title="Add images to this layer">＋</button>
+        <button class="iconbtn ${layer.enabled?'':'off'} vis" title="Include in generation">${layer.enabled?'👁':'🚫'}</button>
+        <button class="iconbtn exp" title="Open / close">${layer.expanded?'▾':'▸'}</button>
         <button class="iconbtn del" title="Delete layer">🗑</button>
       </div>
-      <div class="layer-body"><div class="help" style="margin-bottom:6px">Folder: <b>${escapeHtml(layer.name)}</b></div><div class="trait-list" id="tl-${idx}"></div></div>`;
+      <div class="layer-thumbs">${thumbs}</div>
+      <div class="layer-body"><div class="trait-list" id="tl-${idx}"></div></div>`;
     list.appendChild(card);
     if(layer.expanded) renderTraits(idx);
+    el('.layer-head',card).addEventListener('click',e=>{ if(e.target.closest('input,button')) return; layer.expanded=!layer.expanded; renderLayers(); });
+    el('.layer-thumbs',card).addEventListener('click',()=>{ layer.expanded=!layer.expanded; renderLayers(); });
 
     const move=(from,to)=>{ if(to<0||to>last)return; const m=App.project.layers.splice(from,1)[0]; App.project.layers.splice(to,0,m); markDirty(); renderLayers(); updateStats(); };
     const nameIn=el('.layer-name-in',card);
@@ -2257,7 +2286,12 @@ $('layerImgInput').onchange=async e=>{
 function renderTraits(idx){
   const layer=App.project.layers[idx]; const box=$('tl-'+idx); if(!box)return;
   const total=layer.traits.reduce((s,t)=>s+(t.weight||0),0);
-  if(!layer.traits.length){ box.innerHTML='<div class="help">No traits. Use ＋ to add images, or draw one in the Studio.</div>'; return; }
+  if(!layer.traits.length){
+    box.innerHTML='<div class="help" style="margin-bottom:2px">This layer has no traits yet. Add images or draw one in the Studio.</div><div class="layer-empty-actions"><button class="btn btn-sm addimg">＋ Add images</button><button class="btn btn-sm btn-ghost draw">🎨 Draw in Studio</button></div>';
+    el('.addimg',box).onclick=()=>{ layerImgTarget=layer.id; $('layerImgInput').click(); };
+    el('.draw',box).onclick=()=>go('studio');
+    return;
+  }
   box.innerHTML='';
   layer.traits.forEach((t,ti)=>{
     const rar= total>0? (t.weight/total*100).toFixed(1)+'%':'-';
